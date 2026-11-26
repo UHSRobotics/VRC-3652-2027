@@ -101,6 +101,7 @@ void autonomous() {
 
 void opcontrol() {
 	int tick = 0;
+	double change = 1.1;
 	// loop forever
 	while (true) {
 		if (tick % 4 == 0){
@@ -110,6 +111,26 @@ void opcontrol() {
 		tick++; // Delay some tick so screen don't flicker
 
 		m_elevator.elevator_movement(controller.get_digital(DIGITAL_UP) - controller.get_digital(DIGITAL_DOWN));
+		// print robot location to the brain screen
+		lemlib::Pose p = chassis.getPose();
+		controller.print(0, 0, "X:%.2f Y:%.2f Z:%.2f", p.x, p.y, p.theta);
+		pros::lcd::print(0, "X: %f", chassis.getPose().x); // x
+		pros::lcd::print(1, "Y: %f", chassis.getPose().y); // y
+		pros::lcd::print(2, "Theta: %f", chassis.getPose().theta); // heading
+		// pros::lcd::print(3, "LR: %f", verticalRotation.get_position());
+		// pros::lcd::print(4, "RR: %f", horizontalRotation.get_position());
+		// delay to save resources
+		
+		if (controller.get_digital(DIGITAL_UP)){
+			change = change**2;
+			m_elevator.elevator_movement(change);
+		}
+		else if (controller.get_digital(DIGITAL_DOWN)){
+			change = change**2;
+			m_elevator.elevator_movement(-change);
+		}
+		change = 1.1;
+		pros::delay(20);
 
 		// Run driver control based on mode selected
 		drive.run(drive.CURVATURE_DRIVE);
