@@ -3,6 +3,8 @@
 // Global Variables
 double margin_of_error = 0.02;
 double height_conversion_factor = 28.8; //TODO: SET THE HEIGH CONVERSION FACTOR TO CONVERT TO HEIGHT!
+float maximum_height = elevator_rotation_max_setpoint * height_conversion_factor;
+float minimum_height = elevator_rotation_min_setpoint * height_conversion_factor;
 int intake_state = 0;
 int elevator_rotation_max_setpoint = 53; //TODO: SET TO ACCURATE PHYSICAL MEASURE
 int elevator_rotation_min_setpoint = -5; //TODO: SET TO ACCURATE PHYSICAL MEASURE

@@ -110,7 +110,7 @@ void opcontrol() {
 		}
 		tick++; // Delay some tick so screen don't flicker
 
-		m_elevator.elevator_movement(controller.get_digital(DIGITAL_UP) - controller.get_digital(DIGITAL_DOWN));
+		m_elevator.elevator_control(controller.get_digital(DIGITAL_UP), controller.get_digital(DIGITAL_DOWN));
 
 		// Run driver control based on mode selected
 		drive.run(drive.CURVATURE_DRIVE);

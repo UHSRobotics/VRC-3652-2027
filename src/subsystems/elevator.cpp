@@ -5,7 +5,43 @@ Elevator::Elevator() {
     setpoint = 0;
     previous_change = 0;
 }
+void Elevator::elevator_control(bool UP, bool DOWN){
+    if (UP && DOWN){
+			change = 0;
+			speed = 0;
+		}
+    else if (UP)
+    {
+        if (change <= 0){
+            speed = 30;
+        }
+        else{
+            speed = speed + 2;
+        }
 
+        change = 1.1;
+    }
+    else if (DOWN)
+    {
+        if (change >= 0){
+            speed = 30;
+        }
+        else{
+            speed = speed + 2;
+        }
+
+        change = -1.1;
+    }
+    else{
+        change = 0;
+        speed = 0;
+    }
+
+    if (speed > 100){
+        speed = 100;
+    }
+    elevator_movement(change, speed);
+}
 void Elevator::elevator_movement(float change, float speed){
     if (change == 0)
     {
@@ -13,10 +49,9 @@ void Elevator::elevator_movement(float change, float speed){
         previous_change = 0;
         return;
     }
+    
     float elevator_position = rotation_sensor.get_position();
     float elevator_height = height_conversion_factor * elevator_position;
-    float maximum_height = elevator_rotation_max_setpoint * height_conversion_factor;
-    float minimum_height = elevator_rotation_min_setpoint * height_conversion_factor;
 
     if (previous_change == 0 || (previous_change > 0 && change < 0) || (previous_change < 0 && change > 0))
     {
