@@ -101,8 +101,6 @@ void autonomous() {
 
 void opcontrol() {
 	int tick = 0;
-	double change = 0;
-	double speed = 0;
 	// loop forever
 	while (true) {
 		if (tick % 4 == 0){

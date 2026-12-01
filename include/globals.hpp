@@ -13,8 +13,8 @@
 #define BRAKE pros::E_MOTOR_BRAKE_BRAKE
 #define HOLD pros::E_MOTOR_BRAKE_HOLD
 
-#define ELEVATOR_RIGHT 20 //TODO: SET TO PORT!!!!
-#define ELEVATOR_LEFT -19 //TODO: SET TO PORT!!!!
+#define ELEVATOR_RIGHT -8 //TODO: SET TO PORT!!!!
+#define ELEVATOR_LEFT 10 //TODO: SET TO PORT!!!!
 // WHEEL SIZES
 #define SIZE_2 2
 #define SIZE_275 2.75
@@ -58,6 +58,8 @@ extern bool isIntakeActive;
 extern double margin_of_error;
 extern double height_elevator;
 extern double height_conversion_factor;
+extern float maximum_height;
+extern float minimum_height;
 extern int intake_state;
 extern int elevator_rotation_max_setpoint;
 extern int elevator_rotation_min_setpoint;

@@ -1,9 +1,14 @@
 #include "../../include/robot/elevator.hpp"
 #include "../../include/globals.hpp"
-
+double speed;
+double change;
+double setpoint;
+double previous_change;
 Elevator::Elevator() {
     setpoint = 0;
     previous_change = 0;
+    change = 0;
+    speed = 0;
 }
 void Elevator::elevator_control(bool UP, bool DOWN){
     if (UP && DOWN){
