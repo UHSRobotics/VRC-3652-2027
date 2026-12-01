@@ -112,39 +112,8 @@ void opcontrol() {
 		// pros::lcd::print(3, "LR: %f", verticalRotation.get_position());
 		// pros::lcd::print(4, "RR: %f", horizontalRotation.get_position());
 		// delay to save resources
-		if (sensor_elevator_up.get_value())
-		{
-			m_elevator.elevator_movement(false, false);
-			switch_elevator_up = true;
-		}
-		else if (sensor_elevator_down.get_value()){
-			m_elevator.elevator_movement(false, false);
-			switch_elevator_up = false;
-		}
-		else
-		{
-			switch_elevator_up = false;
-		}
-		m_elevator.elevator_movement(controller.get_digital(DIGITAL_UP), controller.get_digital(DIGITAL_DOWN));
-
-		Claw.tick();
-
-		pros::delay(20);
-
-		// Run driver control based on mode selected
-		drive.run(drive.CURVATURE_DRIVE);
-
-		match_ldr.run(DIGITAL_A);
-
-		wing_descore.run(DIGITAL_L2);
 		
-		// armM.controlByAmount(DIGITAL_B, customArmMove, armVelocity);
-
-		intake.holdControl(controller.get_digital(DIGITAL_R1), controller.get_digital(DIGITAL_R2));
-
-		// Run color sorter
-		// colorSorter.setTargetColor(DONUT_COLOR::BLUE_RING);
-		// colorSorter.sortColor();
+		m_elevator.elevator_control(DIGITAL_UP, DIGITAL_DOWN);
 
 		// delay to save resources
 		pros::delay(25);

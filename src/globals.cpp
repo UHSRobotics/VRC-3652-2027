@@ -9,6 +9,15 @@ bool loader_state = false;
 bool descore_state = false;
 bool switch_elevator_up = false;
 
+// Elevator Variables
+double margin_of_error = 0.02;
+double height_conversion_factor = 28.8;
+float maximum_height = elevator_rotation_max_setpoint * height_conversion_factor;
+float minimum_height = elevator_rotation_min_setpoint * height_conversion_factor;
+int elevator_rotation_max_setpoint = 53; //TODO: SET TO ACCURATE PHYSICAL MEASURE
+int elevator_rotation_min_setpoint = -5; //TODO: SET TO ACCURATE PHYSICAL MEASURE
+
+
 // CHASSIS
 pros::Motor leftFrontMotor(LEFT_FRONT_MOTOR_PORT, BLUE);
 // pros::Motor leftMiddleMotor(LEFT_MIDDLE_MOTOR_PORT, BLUE);
