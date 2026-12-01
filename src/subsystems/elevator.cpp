@@ -52,11 +52,11 @@ void Elevator::elevator_control(bool UP, bool DOWN) {
     elevator_movement(change, speed);
 }
 
-double get_elevator_position(){
+double Elevator::get_elevator_position(){
     return elevator_right.get_position();
 }
 
-void set_voltage(double voltage){
+void Elevator::set_voltage(double voltage){
     elevator.move_voltage(voltage);
 }
 
