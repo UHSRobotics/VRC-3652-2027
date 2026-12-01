@@ -62,6 +62,15 @@ extern bool loader_state;
 extern bool descore_state;
 extern bool switch_elevator_up;
 
+//ELEVATOR VARIABLES
+extern double margin_of_error;
+extern double height_elevator;
+extern double height_conversion_factor;
+extern int elevator_rotation_max_setpoint;
+extern int elevator_rotation_min_setpoint;
+extern float maximum_height;
+extern float minimum_height;
+
 // CONTROLLER
 #define CONTROLLER pros::E_CONTROLLER_MASTER
 #define PARTNER pros::E_CONTROLLER_PARTNER

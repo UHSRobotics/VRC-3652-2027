@@ -1,5 +1,8 @@
 class Elevator {
   public:
     Elevator();
-    void elevator_movement(bool UP, bool DOWN);
+    void elevator_control(bool UP, bool DOWN);
+    void elevator_movement(float change, float speed);
+    double get_elevator_position();
+    void set_voltage(double voltage);
 };
