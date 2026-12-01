@@ -1,6 +1,9 @@
 #include "../../include/robot/elevator.hpp"
 #include "../../include/globals.hpp"
 
+double setpoint;
+double previous_change;
+
 Elevator::Elevator() {
     setpoint = 0.0;
     previous_change=0.0;
