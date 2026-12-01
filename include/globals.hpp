@@ -68,6 +68,8 @@ extern double height_elevator;
 extern double height_conversion_factor;
 extern int elevator_rotation_max_setpoint;
 extern int elevator_rotation_min_setpoint;
+extern float maximum_height;
+extern float minimum_height;
 
 // CONTROLLER
 #define CONTROLLER pros::E_CONTROLLER_MASTER
