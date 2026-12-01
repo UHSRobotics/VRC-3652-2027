@@ -7,7 +7,7 @@ double previous_change;
 Elevator::Elevator() {
     setpoint = 0.0;
     previous_change=0.0;
-    elevator.set_brake_modes(pros::MOTOR_BRAKE_HOLD);
+    elevator.set_brake_modes(pros::E_MOTOR_BRAKE_HOLD);
     elevator.tare_position();
 }
 
@@ -53,7 +53,7 @@ void Elevator::elevator_control(bool UP, bool DOWN) {
 }
 
 double get_elevator_position(){
-    return elevator.get_positions();
+    return elevator_right.get_position();
 }
 
 void set_voltage(double voltage){
