@@ -19,6 +19,7 @@ Match_load match_ldr;
 Wing wing_descore;
 Intake intake;
 Elevator m_elevator;
+Claw m_claw;
 //ColorSorter colorSorter(intake);
 
 /**
