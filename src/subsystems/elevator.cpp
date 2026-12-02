@@ -3,16 +3,6 @@
 
 Elevator::Elevator() {}
 
-void Elevator::elevator_movement(bool UP, bool DOWN){
-    if (UP)
-    {
-        elevator.move_velocity(127);
-    }
-    else if (DOWN)
-    {
-        elevator.move_velocity(-127);
-    }
-    else{
-        elevator.move_velocity(0);
-    }
+void Elevator::elevator_movement(int direction){
+    elevator.move(127 * direction);
 }

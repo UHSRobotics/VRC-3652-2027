@@ -7,7 +7,6 @@ bool trapdoorb_state = false;
 bool trapdoorm_state = false;
 bool loader_state = false;
 bool descore_state = false;
-bool switch_elevator_up = false;
 
 // CHASSIS
 pros::Motor leftFrontMotor(LEFT_FRONT_MOTOR_PORT, BLUE);
@@ -33,7 +32,7 @@ pros::Motor elevator_right(ELEVATOR_RIGHT, BLUE);
 pros::Motor elevator_left(ELEVATOR_LEFT, BLUE);
 pros::Motor_Group elevator({elevator_right, elevator_left});
 // SUBSYSTEMS
-pros::Motor intakeMotor(INTAKE_MOTOR1_PORT, BLUE);
+pros::Motor intakeMotor(INTAKE_MOTOR_PORT, BLUE);
 // SENSORS
 //pros::Optical optical(VERTICAL_ROTATION);
 pros::Imu inertial(INERTIAL);

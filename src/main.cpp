@@ -28,8 +28,24 @@ Elevator m_elevator;
 void initialize() {
 	chassis.calibrate(); // calibrate sensors
 	chassis.setPose(0, 0, 0);
+	pros::lcd::initialize();
 	leftMotors.set_brake_modes(BRAKE);
 	rightMotors.set_brake_modes(BRAKE);
+	elevator.set_brake_modes(BRAKE);
+	// print position to brain screen
+	pros::Task screen_task([&]() {
+		while (true) {
+			// print robot location to the brain screen
+			lemlib::Pose p = chassis.getPose();
+			pros::lcd::print(0, "X: %f", p.x); // x
+			pros::lcd::print(1, "Y: %f", p.y); // y
+			pros::lcd::print(2, "Theta: %f", p.theta); // heading
+			// pros::lcd::print(3, "LR: %f", verticalRotation.get_position());
+			// pros::lcd::print(4, "RR: %f", horizontalRotation.get_position());
+			// delay to save resources
+			pros::delay(20);
+		}
+	});
 }
 
 /**
@@ -65,23 +81,9 @@ void competition_initialize() {
  * from where it left off.
  */
 void autonomous() {
-	pros::lcd::initialize();
 	controller.print(1, 1, "Starting Auton");
-  	auton.AutoDrive();
-	// print position to brain screen
-	pros::Task screen_task([&]() {
-		while (true) {
-			// print robot location to the brain screen
-			pros::lcd::print(0, "X: %f", chassis.getPose().x); // x
-			pros::lcd::print(1, "Y: %f", chassis.getPose().y); // y
-			pros::lcd::print(2, "Theta: %f", chassis.getPose().theta); // heading
-			// pros::lcd::print(3, "LR: %f", verticalRotation.get_position());
-			// pros::lcd::print(4, "RR: %f", horizontalRotation.get_position());
-			// delay to save resources
-			pros::delay(20);
-		}
-	});
-}//
+	auton.AutoDrive();
+}
 
 /**
  * Runs the operator control code. This function will be started in its own task
@@ -98,45 +100,27 @@ void autonomous() {
  */
 
 void opcontrol() {
-	pros::lcd::initialize();
+	int tick = 0;
 	// loop forever
 	while (true) {
-		// print robot location to the brain screen
-		lemlib::Pose p = chassis.getPose();
-		controller.print(0, 0, "X:%.2f Y:%.2f Z:%.2f", p.x, p.y, p.theta);
-		pros::lcd::print(0, "X: %f", chassis.getPose().x); // x
-		pros::lcd::print(1, "Y: %f", chassis.getPose().y); // y
-		pros::lcd::print(2, "Theta: %f", chassis.getPose().theta); // heading
-		// pros::lcd::print(3, "LR: %f", verticalRotation.get_position());
-		// pros::lcd::print(4, "RR: %f", horizontalRotation.get_position());
-		// delay to save resources
-		if (sensor_elevator_up.get_value())
-		{
-			m_elevator.elevator_movement(false, false);
-			switch_elevator_up = true;
+		if (tick % 4 == 0){
+			lemlib::Pose p = chassis.getPose();
+			controller.print(0, 0, "X:%.2f Y:%.2f Z:%.2f", p.x, p.y, p.theta);
 		}
-		else if (sensor_elevator_down.get_value()){
-			m_elevator.elevator_movement(false, false);
-			switch_elevator_up = false;
-		}
-		else
-		{
-			switch_elevator_up = false;
-		}
-		m_elevator.elevator_movement(controller.get_digital(DIGITAL_UP), controller.get_digital(DIGITAL_DOWN));
+		tick++; // Delay some tick so screen don't flicker
 
-		pros::delay(20);
+		m_elevator.elevator_movement(controller.get_digital(DIGITAL_UP) - controller.get_digital(DIGITAL_DOWN));
 
 		// Run driver control based on mode selected
 		drive.run(drive.CURVATURE_DRIVE);
 
-		match_ldr.run(DIGITAL_A);
+		//match_ldr.run(DIGITAL_A);
 
-		wing_descore.run(DIGITAL_L2);
+		//wing_descore.run(DIGITAL_L2);
 		
 		// armM.controlByAmount(DIGITAL_B, customArmMove, armVelocity);
 
-		intake.holdControl(controller.get_digital(DIGITAL_R1), controller.get_digital(DIGITAL_R2));
+		//intake.holdControl(controller.get_digital(DIGITAL_R1), controller.get_digital(DIGITAL_R2));
 
 		// Run color sorter
 		// colorSorter.setTargetColor(DONUT_COLOR::BLUE_RING);

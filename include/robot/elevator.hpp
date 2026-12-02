@@ -1,5 +1,5 @@
 class Elevator {
   public:
     Elevator();
-    void elevator_movement(bool UP, bool DOWN);
+    void elevator_movement(int direction);
 };

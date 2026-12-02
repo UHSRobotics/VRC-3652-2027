@@ -39,7 +39,7 @@
 // #define HORIZONTAL_DISPLACEMENT 0.00
 
 // SUBSYSTEMS
-#define INTAKE_MOTOR1_PORT 0 //TODO: SET PORT!!!!
+#define INTAKE_MOTOR_PORT 0 //TODO: SET PORT!!!!
 
 extern bool isIntakeActive;
 
@@ -96,8 +96,6 @@ extern pros::Motor elevator_left;
 extern pros::Motor_Group elevator;
 extern pros::Motor_Group leftMotors;
 extern pros::Motor_Group rightMotors;
-extern pros::ADIAnalogIn sensor_elevator_up;
-extern pros::ADIAnalogIn sensor_elevator_down;
 // SUBSYSTEMS DEVICES
 extern pros::Motor intakeMotor;
 // SENSOR DEVICES
