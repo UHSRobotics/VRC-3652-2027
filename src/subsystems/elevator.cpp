@@ -3,17 +3,19 @@
 
 double setpoint;
 double previous_change;
+double change;
+double speed;
 
 Elevator::Elevator() {
     setpoint = 0.0;
     previous_change=0.0;
+    change = 0.0;
+    speed = 0.0;
     elevator.set_brake_modes(pros::E_MOTOR_BRAKE_HOLD);
     elevator.tare_position();
 }
 
 void Elevator::elevator_control(bool UP, bool DOWN) {
-    double change = 0;
-	double speed = 0;
     if (UP && DOWN){
 			change = 0;
 			speed = 0;

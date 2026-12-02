@@ -6,4 +6,9 @@ class Elevator {
     void elevator_movement(float change, float speed);
     double get_elevator_position();
     void set_voltage(double voltage);
+  private:
+    double setpoint;
+    double previous_change;
+    double change;
+    double speed;
 };
