@@ -1,12 +1,14 @@
 #pragma once
-#pragma once
-
 class Elevator {
   public:
     Elevator();
-    void elevator_movement(float change, float speed);
     void elevator_control(bool UP, bool DOWN);
+    void elevator_movement(float change, float speed);
+    double get_elevator_position();
+    void set_voltage(double voltage);
   private:
-      float setpoint;
-      float previous_change;
+    double setpoint;
+    double previous_change;
+    double change;
+    double speed;
 };
