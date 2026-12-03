@@ -9,6 +9,7 @@
 #include "../include/robot/intake.hpp"
 #include "../include/robot/colorSorter.hpp"
 #include "../include/robot/elevator.hpp"
+#include "../include/robot/pneumatic.hpp"
 // Robot Instances
 AutonSelector autonSelector(5);
 Autonomous auton;
@@ -17,6 +18,7 @@ Match_load match_ldr;
 Wing wing_descore;
 Intake intake;
 Elevator m_elevator;
+Pneumatic pneumatic_claw;
 //ColorSorter colorSorter(intake);
 
 /**
@@ -28,6 +30,7 @@ Elevator m_elevator;
 void initialize() {
 	chassis.calibrate(); // calibrate sensors
 	chassis.setPose(0, 0, 0);
+	pros::lcd::initialize();
 	pros::lcd::initialize();
 	leftMotors.set_brake_modes(BRAKE);
 	rightMotors.set_brake_modes(BRAKE);
@@ -109,7 +112,6 @@ void opcontrol() {
 		}
 		tick++; // Delay some tick so screen don't flicker
 
-		m_elevator.elevator_movement(controller.get_digital(DIGITAL_UP) - controller.get_digital(DIGITAL_DOWN));
 		// print robot location to the brain screen
 		lemlib::Pose p = chassis.getPose();
 		controller.print(0, 0, "X:%.2f Y:%.2f Z:%.2f", p.x, p.y, p.theta);
@@ -123,18 +125,18 @@ void opcontrol() {
 		
 
 		m_elevator.elevator_control(controller.get_digital(DIGITAL_UP), controller.get_digital(DIGITAL_DOWN));
-		pros::delay(20);
+		pneumatic_claw.claw_extension(controller.get_digital(DIGITAL_X));
 
 		// Run driver control based on mode selected
 		drive.run(drive.CURVATURE_DRIVE);
 
-		//match_ldr.run(DIGITAL_A);
+		////match_ldr.run(DIGITAL_A);
 
-		//wing_descore.run(DIGITAL_L2);
+		////wing_descore.run(DIGITAL_L2);
 		
 		// armM.controlByAmount(DIGITAL_B, customArmMove, armVelocity);
 
-		//intake.holdControl(controller.get_digital(DIGITAL_R1), controller.get_digital(DIGITAL_R2));
+		////intake.holdControl(controller.get_digital(DIGITAL_R1), controller.get_digital(DIGITAL_R2));
 
 		// Run color sorter
 		// colorSorter.setTargetColor(DONUT_COLOR::BLUE_RING);

@@ -97,6 +97,9 @@ extern pros::Motor leftBackMotor;
 extern pros::Motor rightFrontMotor;
 // extern pros::Motor rightMiddleMotor;
 extern pros::Motor rightBackMotor;
+extern pros::ADIDigitalOut piston1;
+extern pros::ADIDigitalOut piston2;
+
 // extern pros::Motor leftMotor;
 // extern pros::Motor rightMotor;
 extern pros::Motor elevator_right;
