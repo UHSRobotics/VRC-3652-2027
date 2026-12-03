@@ -124,7 +124,7 @@ void opcontrol() {
     //                    controller.get_digital(DIGITAL_L2));
     m_elevator.elevator_control(controller.get_digital(DIGITAL_UP),
                                 controller.get_digital(DIGITAL_DOWN));
-    // m_claw.tick();
+    m_claw.claw_control(controller.get_digital(DIGITAL_R1), controller.get_digital(DIGITAL_R2));
     // match_ldr.run(DIGITAL_A);
     // wing_descore.run(DIGITAL_B);
     pros::delay(20);

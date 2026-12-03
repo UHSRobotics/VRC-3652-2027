@@ -7,5 +7,5 @@ class Claw {
         Claw();
         void catches();
         void open();
-        void tick();
+        void claw_control(bool OPEN, bool CLOSE);
 };
