@@ -6,7 +6,7 @@ Elevator::Elevator() {
     previous_change=0.0;
     change = 0.0;
     speed = 0.0;
-    elevator.tare_position();
+    rotation_sensor.reset_position();
 }
 
 void Elevator::elevator_control(bool UP, bool DOWN) {
@@ -30,7 +30,7 @@ void Elevator::elevator_control(bool UP, bool DOWN) {
 }
 
 double Elevator::get_elevator_position(){
-    return elevator_right.get_position();
+    return rotation_sensor.get_position();
 }
 
 void Elevator::set_voltage(double voltage){
