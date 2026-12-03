@@ -3,6 +3,16 @@
 #include "api.h"
 #include "lemlib/api.hpp"
 
+// Elevator Variables
+namespace elevator_config {
+    constexpr double margin_of_error = 0.02;
+    constexpr double height_conversion_factor = 33;
+    constexpr int elevator_rotation_max_setpoint_HARD_LIMIT = 1600; //TODO: SET TO ACCURATE PHYSICAL MEASURE
+    constexpr int elevator_rotation_max_setpoint = 1400; //TODO: SET TO ACCURATE PHYSICAL MEASURE
+    constexpr int elevator_rotation_min_setpoint = 0; //TODO: SET TO ACCURATE PHYSICAL MEASURE
+    constexpr float maximum_height = elevator_rotation_max_setpoint * height_conversion_factor;
+    constexpr float minimum_height = elevator_rotation_min_setpoint * height_conversion_factor;
+}
 // GEARSET
 #define RED pros::E_MOTOR_GEAR_RED
 #define GREEN pros::E_MOTOR_GEAR_GREEN
@@ -63,13 +73,7 @@ extern bool descore_state;
 extern bool switch_elevator_up;
 
 //ELEVATOR VARIABLES
-extern double margin_of_error;
 extern double height_elevator;
-extern double height_conversion_factor;
-extern int elevator_rotation_max_setpoint;
-extern int elevator_rotation_min_setpoint;
-extern float maximum_height;
-extern float minimum_height;
 
 // CONTROLLER
 #define CONTROLLER pros::E_CONTROLLER_MASTER
