@@ -9,13 +9,17 @@ bool loader_state = false;
 bool descore_state = false;
 bool switch_elevator_up = false;
 
+//max: 1600
+//min: 0
+
 // Elevator Variables
 double margin_of_error = 0.02;
-double height_conversion_factor = 28.8;
+double height_conversion_factor = 33;
 float maximum_height = elevator_rotation_max_setpoint * height_conversion_factor;
 float minimum_height = elevator_rotation_min_setpoint * height_conversion_factor;
-int elevator_rotation_max_setpoint = 53; //TODO: SET TO ACCURATE PHYSICAL MEASURE
-int elevator_rotation_min_setpoint = -5; //TODO: SET TO ACCURATE PHYSICAL MEASURE
+int elevator_rotation_max_setpoint_HARD_LIMIT = 1600; //TODO: SET TO ACCURATE PHYSICAL MEASURE
+int elevator_rotation_max_setpoint = 1400; //TODO: SET TO ACCURATE PHYSICAL MEASURE
+int elevator_rotation_min_setpoint = 0; //TODO: SET TO ACCURATE PHYSICAL MEASURE
 
 
 // CHASSIS

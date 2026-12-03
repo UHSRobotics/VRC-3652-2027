@@ -29,10 +29,25 @@ Claw m_claw;
  * to keep execution time for this mode under a few seconds.
  */
 void initialize() {
-	chassis.calibrate(); // calibrate sensors
-	chassis.setPose(0, 0, 0);
-	leftMotors.set_brake_modes(BRAKE);
-	rightMotors.set_brake_modes(BRAKE);
+    pros::lcd::initialize();          // first, before anything prints
+    chassis.calibrate();
+    chassis.setPose(0, 0, 0);
+    leftMotors.set_brake_modes(BRAKE);
+    rightMotors.set_brake_modes(BRAKE);
+
+    static pros::Task screenTask([]() {
+		while (true) {
+			lemlib::Pose pose = chassis.getPose();
+			double elevPos = m_elevator.get_elevator_position();
+
+			pros::lcd::print(0, "X: %.2f", pose.x);
+			pros::lcd::print(1, "Y: %.2f", pose.y);
+			pros::lcd::print(2, "Theta: %.2f", pose.theta);
+			pros::lcd::print(3, "Elev: %.1f deg", elevPos);
+			pros::lcd::print(4, "Elev height: %.1f", elevPos / height_conversion_factor);
+			pros::delay(50);
+		}
+	});
 }
 
 /**
@@ -68,7 +83,7 @@ void competition_initialize() {
  * from where it left off.
  */
 void autonomous() {
-	pros::lcd::initialize();
+	// pros::lcd::initialize();
 	controller.print(1, 1, "Starting Auton");
   	auton.AutoDrive();
 	// print position to brain screen
@@ -101,22 +116,17 @@ void autonomous() {
  */
 
 void opcontrol() {
-	pros::lcd::initialize();
+	// pros::lcd::initialize();
 	// loop forever
 	while (true) {
-		// print robot location to the brain screen
-		lemlib::Pose p = chassis.getPose();
-		controller.print(0, 0, "X:%.2f Y:%.2f Z:%.2f", p.x, p.y, p.theta);
-		pros::lcd::print(0, "X: %f", chassis.getPose().x); // x
-		pros::lcd::print(1, "Y: %f", chassis.getPose().y); // y
-		pros::lcd::print(2, "Theta: %f", chassis.getPose().theta); // heading
-		// pros::lcd::print(3, "LR: %f", verticalRotation.get_position());
-		// pros::lcd::print(4, "RR: %f", horizontalRotation.get_position());
-		// delay to save resources
-		
-		m_elevator.elevator_control(DIGITAL_UP, DIGITAL_DOWN);
-
-		// delay to save resources
-		pros::delay(25);
-	}
+    drive.run(0);   // the argument is ignored; it uses Drivetrain::driveMode
+    // intake.holdControl(controller.get_digital(DIGITAL_L1),
+    //                    controller.get_digital(DIGITAL_L2));
+    m_elevator.elevator_control(controller.get_digital(DIGITAL_UP),
+                                controller.get_digital(DIGITAL_DOWN));
+    // m_claw.tick();
+    // match_ldr.run(DIGITAL_A);
+    // wing_descore.run(DIGITAL_B);
+    pros::delay(20);
+}
 }

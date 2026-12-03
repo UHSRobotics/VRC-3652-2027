@@ -41,17 +41,17 @@ void Elevator::set_voltage(double voltage){
 void Elevator::elevator_movement(float change, float speed){
     if (change == 0)
     {
-        elevator.move(0);
+        elevator.brake();
         return;
     }
 
     float elevator_position = get_elevator_position();
-    float elevator_height = height_conversion_factor * elevator_position;
+    float elevator_height = elevator_position / height_conversion_factor;
 
     if ((change > 0 && elevator_height >= maximum_height) ||
         (change < 0 && elevator_height <= minimum_height))
     {
-        elevator.move(0);
+        elevator.brake();
         return;
     }
 
