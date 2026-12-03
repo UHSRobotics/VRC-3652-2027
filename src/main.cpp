@@ -44,7 +44,7 @@ void initialize() {
 			pros::lcd::print(1, "Y: %.2f", pose.y);
 			pros::lcd::print(2, "Theta: %.2f", pose.theta);
 			pros::lcd::print(3, "Elev: %.1f deg", elevPos);
-			pros::lcd::print(4, "Elev height: %.1f", elevPos / height_conversion_factor);
+			pros::lcd::print(4, "Elev height: %.1f", elevPos / elevator_config::height_conversion_factor);
 			pros::lcd::print(5, "claw: %d R1:%d R2:%d",
                  (int)clawMotor.get_position(),
                  controller.get_digital(DIGITAL_R1),

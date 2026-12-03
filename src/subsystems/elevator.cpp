@@ -46,10 +46,10 @@ void Elevator::elevator_movement(float change, float speed){
     }
 
     float elevator_position = get_elevator_position();
-    float elevator_height = elevator_position / height_conversion_factor;
+    float elevator_height = elevator_position / elevator_config::height_conversion_factor;
 
-    if ((change > 0 && elevator_height >= maximum_height) ||
-        (change < 0 && elevator_height <= minimum_height))
+    if ((change > 0 && elevator_height >= elevator_config::maximum_height) ||
+        (change < 0 && elevator_height <= elevator_config::minimum_height))
     {
         elevator.brake();
         return;
