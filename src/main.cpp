@@ -11,6 +11,8 @@
 #include "../include/robot/elevator.hpp"
 #include "../include/robot/claw.hpp"
 
+ASSET(auton_txt);
+
 // Robot Instances
 AutonSelector autonSelector(5);
 Autonomous auton;
