@@ -7,9 +7,9 @@
 namespace elevator_config {
     constexpr double margin_of_error = 0.02;
     constexpr double height_conversion_factor = 33;
-    constexpr int elevator_rotation_max_setpoint_HARD_LIMIT = 1600; //TODO: SET TO ACCURATE PHYSICAL MEASURE
-    constexpr int elevator_rotation_max_setpoint = 1400; //TODO: SET TO ACCURATE PHYSICAL MEASURE
-    constexpr int elevator_rotation_min_setpoint = 0; //TODO: SET TO ACCURATE PHYSICAL MEASURE
+    constexpr double elevator_rotation_max_setpoint_HARD_LIMIT = 1600;
+    constexpr double elevator_rotation_max_setpoint = 1400;
+    constexpr double elevator_rotation_min_setpoint = 0; 
     constexpr float maximum_height = elevator_rotation_max_setpoint * height_conversion_factor;
     constexpr float minimum_height = elevator_rotation_min_setpoint * height_conversion_factor;
 }
@@ -38,8 +38,6 @@ namespace elevator_config {
 #define RIGHT_FRONT_MOTOR_PORT -8
 // #define RIGHT_MIDDLE_MOTOR_PORT 2
 #define RIGHT_BACK_MOTOR_PORT -7
-#define ANALOG_SENSOR_PORT_ELEVATOR_UP 0 //TODO: SET PORT!!!
-#define ANALOG_SENSOR_PORT_ELEVATOR_DOWN 0 //TODO: SET PORT!!!
 #define CLAW_PORT 5 // TODO: SET CLAW PORT
 // CHASSIS VALUES
 #define RPM 450

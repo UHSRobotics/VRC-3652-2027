@@ -1,14 +1,16 @@
 #pragma once
+#include <atomic>
+
 class Elevator {
   public:
     Elevator();
     void elevator_control(bool UP, bool DOWN);
-    void elevator_movement(float change, float speed);
+    void set_setpoint(double new_setpoint);
     double get_elevator_position();
+    double get_elevator_height();
     void set_voltage(double voltage);
   private:
-    double setpoint;
-    double previous_change;
-    double change;
+    void elevator_movement();
+    std::atomic<double> setpoint;
     double speed;
 };
