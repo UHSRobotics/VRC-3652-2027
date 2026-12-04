@@ -34,8 +34,19 @@ double Elevator::get_elevator_position(){
     return elevator_right.get_position();
 }
 
+double Elevator::get_elevator_height(){
+    return get_elevator_position() / elevator_config::height_conversion_factor;
+}
+
+void Elevator::move_to_height(double new_setpoint){
+    if (get_elevator_height() < new_setpoint - elevator_config::margin_of_error ||
+        get_elevator_height() > new_setpoint + elevator_config::margin_of_error){
+        elevator_movement(new_setpoint - get_elevator_height(), 100);
+    }
+}
+
 void Elevator::set_voltage(double voltage){
-    elevator.move_voltage(voltage);
+    elevator.move_voltage(voltage*1000);
 }
 
 void Elevator::elevator_movement(float change, float speed){
@@ -45,8 +56,7 @@ void Elevator::elevator_movement(float change, float speed){
         return;
     }
 
-    float elevator_position = get_elevator_position();
-    float elevator_height = elevator_position / elevator_config::height_conversion_factor;
+    float elevator_height = get_elevator_position() / elevator_config::height_conversion_factor;
 
     if ((change > 0 && elevator_height >= elevator_config::maximum_height) ||
         (change < 0 && elevator_height <= elevator_config::minimum_height))

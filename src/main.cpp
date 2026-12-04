@@ -90,19 +90,6 @@ void autonomous() {
 	// pros::lcd::initialize();
 	controller.print(1, 1, "Starting Auton");
   	auton.AutoDrive();
-	// print position to brain screen
-	pros::Task screen_task([&]() {
-		while (true) {
-			// print robot location to the brain screen
-			pros::lcd::print(0, "X: %f", chassis.getPose().x); // x
-			pros::lcd::print(1, "Y: %f", chassis.getPose().y); // y
-			pros::lcd::print(2, "Theta: %f", chassis.getPose().theta); // heading
-			// pros::lcd::print(3, "LR: %f", verticalRotation.get_position());
-			// pros::lcd::print(4, "RR: %f", horizontalRotation.get_position());
-			// delay to save resources
-			pros::delay(20);
-		}
-	});
 }//
 
 /**
@@ -128,6 +115,9 @@ void opcontrol() {
     //                    controller.get_digital(DIGITAL_L2));
     m_elevator.elevator_control(controller.get_digital(DIGITAL_UP),
                                 controller.get_digital(DIGITAL_DOWN));
+	while(controller.get_digital(DIGITAL_A)){
+		m_elevator.move_to_height(50);
+	}
     m_claw.claw_control(controller.get_digital(DIGITAL_R1), controller.get_digital(DIGITAL_R2));
     // match_ldr.run(DIGITAL_A);
     // wing_descore.run(DIGITAL_B);
