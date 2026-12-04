@@ -9,6 +9,7 @@
 #include "../include/robot/intake.hpp"
 #include "../include/robot/colorSorter.hpp"
 #include "../include/robot/elevator.hpp"
+#include "../include/robot/pneumatic.hpp"
 // Robot Instances
 AutonSelector autonSelector(5);
 Autonomous auton;
@@ -17,6 +18,7 @@ Match_load match_ldr;
 Wing wing_descore;
 Intake intake;
 Elevator m_elevator;
+Pneumatic pneumatic_claw;
 //ColorSorter colorSorter(intake);
 
 /**
@@ -29,6 +31,7 @@ void initialize() {
 	chassis.calibrate(); // calibrate sensors
 	chassis.setPose(0, 0, 0);
 	pros::lcd::initialize();
+	m_elevator.init();
 	leftMotors.set_brake_modes(BRAKE);
 	rightMotors.set_brake_modes(BRAKE);
 	elevator.set_brake_modes(BRAKE);
@@ -40,13 +43,16 @@ void initialize() {
 			pros::lcd::print(0, "X: %f", p.x); // x
 			pros::lcd::print(1, "Y: %f", p.y); // y
 			pros::lcd::print(2, "Theta: %f", p.theta); // heading
+			const double elevator_position = m_elevator.get_elevator_position();
+			pros::lcd::print(3, "Elevator deg: %.2f       ", elevator_position);
+			
 			// pros::lcd::print(3, "LR: %f", verticalRotation.get_position());
 			// pros::lcd::print(4, "RR: %f", horizontalRotation.get_position());
 			// delay to save resources
 			pros::delay(20);
 		}
 	});
-}
+	}
 
 /**
  * Runs while the robot is in the disabled state of Field Management System or
@@ -109,18 +115,33 @@ void opcontrol() {
 		}
 		tick++; // Delay some tick so screen don't flicker
 
-		m_elevator.elevator_movement(controller.get_digital(DIGITAL_UP) - controller.get_digital(DIGITAL_DOWN));
+		// print robot location to the brain screen
+		lemlib::Pose p = chassis.getPose();
+		controller.print(0, 0, "X:%.2f Y:%.2f Z:%.2f", p.x, p.y, p.theta);
+		pros::lcd::print(0, "X: %f", chassis.getPose().x); // x
+		pros::lcd::print(1, "Y: %f", chassis.getPose().y); // y
+		pros::lcd::print(2, "Theta: %f", chassis.getPose().theta); // heading
+		// pros::lcd::print(3, "LR: %f", verticalRotation.get_position());
+		// pros::lcd::print(4, "RR: %f", horizontalRotation.get_position());
+		// delay to save resources
+		
+		
+
+		m_elevator.elevator_control(controller.get_digital(DIGITAL_UP), controller.get_digital(DIGITAL_DOWN));
+		if (controller.get_digital_new_press(DIGITAL_X)){
+			pneumatic_claw.toggle();
+		}
 
 		// Run driver control based on mode selected
 		drive.run(drive.CURVATURE_DRIVE);
 
-		//match_ldr.run(DIGITAL_A);
+		////match_ldr.run(DIGITAL_A);
 
-		//wing_descore.run(DIGITAL_L2);
+		////wing_descore.run(DIGITAL_L2);
 		
 		// armM.controlByAmount(DIGITAL_B, customArmMove, armVelocity);
 
-		//intake.holdControl(controller.get_digital(DIGITAL_R1), controller.get_digital(DIGITAL_R2));
+		////intake.holdControl(controller.get_digital(DIGITAL_R1), controller.get_digital(DIGITAL_R2));
 
 		// Run color sorter
 		// colorSorter.setTargetColor(DONUT_COLOR::BLUE_RING);

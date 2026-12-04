@@ -1,7 +1,6 @@
 #include "../include/globals.hpp"
 
 // Global Variables
-int intake_state = 0;
 bool isIntakeActive = false;
 bool trapdoorb_state = false;
 bool trapdoorm_state = false;
@@ -15,12 +14,18 @@ pros::Motor leftBackMotor(LEFT_BACK_MOTOR_PORT, BLUE);
 pros::Motor rightFrontMotor(RIGHT_FRONT_MOTOR_PORT, BLUE);
 // pros::Motor rightMiddleMotor(RIGHT_MIDDLE_MOTOR_PORT, BLUE);
 pros::Motor rightBackMotor(RIGHT_BACK_MOTOR_PORT, BLUE);
-
+pros::ADIDigitalOut piston1_claw('A', false); //TODO: Set port
+pros::ADIDigitalOut piston2_claw('B', false); //TODO: Set port
 // !TODO MOTOR GROUP GOES HERE
 // pros::Motor_Group leftMotors({leftFrontMotor, leftMiddleMotor, leftBackMotor});
 // pros::Motor_Group rightMotors({rightFrontMotor, rightMiddleMotor, rightBackMotor});
-pros::ADIAnalogIn sensor_elevator_up(ANALOG_SENSOR_PORT_ELEVATOR_UP);
-pros::ADIAnalogIn sensor_elevator_down(ANALOG_SENSOR_PORT_ELEVATOR_DOWN);
+// pros::ADIAnalogIn sensor_elevator_up(ANALOG_SENSOR_PORT_ELEVATOR_UP);
+// pros::ADIAnalogIn sensor_elevator_down(ANALOG_SENSOR_PORT_ELEVATOR_DOWN);
+
+// ELEVATOR SENSOR
+namespace elevator_devices {
+    pros::Rotation rotation_sensor(elevator_config::rotation_sensor_port);
+}
 pros::Motor_Group leftMotors({leftFrontMotor, leftBackMotor});
 pros::Motor_Group rightMotors({rightFrontMotor, rightBackMotor});
 // pros::Motor leftMotor(LEFT_MOTOR_PORT, BLUE);

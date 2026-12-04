@@ -13,8 +13,8 @@
 #define BRAKE pros::E_MOTOR_BRAKE_BRAKE
 #define HOLD pros::E_MOTOR_BRAKE_HOLD
 
-#define ELEVATOR_RIGHT 20 //TODO: SET TO PORT!!!!
-#define ELEVATOR_LEFT -19 //TODO: SET TO PORT!!!!
+#define ELEVATOR_RIGHT -8 //TODO: SET TO PORT!!!!
+#define ELEVATOR_LEFT 10 //TODO: SET TO PORT!!!!
 // WHEEL SIZES
 #define SIZE_2 2
 #define SIZE_275 2.75
@@ -28,8 +28,8 @@
 #define RIGHT_FRONT_MOTOR_PORT -1
 // #define RIGHT_MIDDLE_MOTOR_PORT 2
 #define RIGHT_BACK_MOTOR_PORT 3
-#define ANALOG_SENSOR_PORT_ELEVATOR_UP 0 //TODO: SET PORT!!!
-#define ANALOG_SENSOR_PORT_ELEVATOR_DOWN 0 //TODO: SET PORT!!!
+// #define ANALOG_SENSOR_PORT_ELEVATOR_UP 0 //TODO: SET PORT!!!
+// #define ANALOG_SENSOR_PORT_ELEVATOR_DOWN 0 //TODO: SET PORT!!!
 // CHASSIS VALUES
 #define RPM 450
 #define TRACK_WIDTH 11.5
@@ -54,12 +54,25 @@ extern bool isIntakeActive;
 #define DESCORE 'A'
 
 // TOGGLE VARIABLES
-extern int intake_state;
+// ELEVATOR CONFIGURATION
+namespace elevator_config {
+    constexpr int rotation_sensor_port = 0; // TODO: SET TO ACTUAL
+    constexpr double elevator_rotation_max_setpoint = 53.0; //TODO: SET TO ACTUAL
+    constexpr double elevator_rotation_min_setpoint = -5.0; //TODO: SET TO ACTUAL
+    constexpr double height_conversion_factor = 28.8; //TODO: SET TO ACTUAL
+    constexpr double maximum_height = elevator_rotation_max_setpoint * height_conversion_factor;
+    constexpr double minimum_height = elevator_rotation_min_setpoint * height_conversion_factor;
+}
+
+// ELEVATOR SENSOR
+namespace elevator_devices {
+    extern pros::Rotation rotation_sensor;
+}
 extern bool trapdoorb_state;
 extern bool trapdoorm_state;
 extern bool loader_state;
 extern bool descore_state;
-extern bool switch_elevator_up;
+// extern bool switch_elevator_up;
 
 // CONTROLLER
 #define CONTROLLER pros::E_CONTROLLER_MASTER
@@ -89,6 +102,9 @@ extern pros::Motor leftBackMotor;
 extern pros::Motor rightFrontMotor;
 // extern pros::Motor rightMiddleMotor;
 extern pros::Motor rightBackMotor;
+extern pros::ADIDigitalOut piston1_claw;
+extern pros::ADIDigitalOut piston2_claw;
+
 // extern pros::Motor leftMotor;
 // extern pros::Motor rightMotor;
 extern pros::Motor elevator_right;
@@ -96,6 +112,8 @@ extern pros::Motor elevator_left;
 extern pros::Motor_Group elevator;
 extern pros::Motor_Group leftMotors;
 extern pros::Motor_Group rightMotors;
+// extern pros::ADIAnalogIn sensor_elevator_up;
+// extern pros::ADIAnalogIn sensor_elevator_down;
 // SUBSYSTEMS DEVICES
 extern pros::Motor intakeMotor;
 // SENSOR DEVICES
