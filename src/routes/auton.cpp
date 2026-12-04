@@ -147,6 +147,44 @@ void sawp(){
     match_loader.set_value(false);
 }
 
+// JerryIO path (auton.txt) converted to moveToPoint waypoints.
+// Coordinates are the path's end points in inches; the three bezier loops at the
+// end are replaced by their turn-around points. Timeouts are first guesses - tune them.
+void override_path(){
+    chassis.setPose(0, 0, 100);   // <- use the robot's REAL starting heading
+    chassis.turnToPoint(-0.71, 8.53, 600);
+    chassis.moveToPoint(-0.71, 8.53, 700, {.maxSpeed = 100});
+    chassis.moveToPoint(3.50, 15.55, 700, {.maxSpeed = 100, .earlyExitRange = 2.0});
+    chassis.moveToPoint(7.11, 19.16, 600, {.maxSpeed = 100, .earlyExitRange = 2.0});
+    chassis.moveToPoint(13.80, 25.47, 700, {.maxSpeed = 100});
+    chassis.moveToPoint(8.12, 22.37, 650, {.forwards = false, .maxSpeed = 100});
+    chassis.moveToPoint(-0.31, 21.97, 700, {.forwards = false, .maxSpeed = 100});
+    chassis.turnToPoint(-0.91, 25.37, 600);
+    chassis.moveToPoint(-0.91, 25.37, 500, {.maxSpeed = 100});
+    chassis.moveToPoint(2.14, 30.56, 600, {.maxSpeed = 100});
+    chassis.turnToPoint(14.33, 29.39, 600);
+    chassis.moveToPoint(14.33, 29.39, 850, {.maxSpeed = 100});
+    chassis.turnToPoint(10.92, 40.22, 600);
+    chassis.moveToPoint(10.92, 40.22, 800, {.maxSpeed = 100});
+    chassis.moveToPoint(3.90, 46.03, 700, {.maxSpeed = 100, .earlyExitRange = 2.0});
+    chassis.moveToPoint(-0.11, 49.24, 600, {.maxSpeed = 100});
+    chassis.moveToPoint(-2.11, 71.71, 1200, {.maxSpeed = 100, .earlyExitRange = 2.0});
+    chassis.moveToPoint(0.49, 85.34, 900, {.maxSpeed = 100, .earlyExitRange = 2.0});
+    chassis.moveToPoint(5.71, 91.36, 700, {.maxSpeed = 100, .earlyExitRange = 2.0});
+    chassis.moveToPoint(11.33, 93.17, 600, {.maxSpeed = 100});
+    chassis.turnToPoint(15.34, 86.75, 600);
+    chassis.moveToPoint(15.34, 86.75, 650, {.maxSpeed = 100});
+    chassis.moveToPoint(16.34, 78.12, 700, {.maxSpeed = 100, .earlyExitRange = 2.0});
+    chassis.moveToPoint(14.30, 72.14, 600, {.maxSpeed = 100});
+    chassis.turnToPoint(33.79, 71.71, 600);
+    chassis.moveToPoint(33.79, 71.71, 1100, {.maxSpeed = 100});
+    chassis.moveToPoint(41.47, 70.11, 650, {.maxSpeed = 100});
+    chassis.moveToPoint(20.83, 64.70, 1150, {.forwards = false, .maxSpeed = 100});
+    chassis.moveToPoint(24.75, 66.71, 550, {.maxSpeed = 100});
+    chassis.moveToPoint(15.74, 68.70, 700, {.forwards = false, .maxSpeed = 100}, false);
+
+}
+
 // 0 blocking
 // 1 middle goal
 // 2 long goal
@@ -383,7 +421,7 @@ void Autonomous::AutoDrive() {
       auton_r();
       break;
    case SAWP:
-      sawp();
+      override_path();
       break;
    case BLUE_LEFT:
       chassis.setPose(0,0,0);

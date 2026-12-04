@@ -11,6 +11,8 @@
 #include "../include/robot/elevator.hpp"
 #include "../include/robot/claw.hpp"
 
+ASSET(auton_txt);
+
 // Robot Instances
 AutonSelector autonSelector(5);
 Autonomous auton;
@@ -90,19 +92,6 @@ void autonomous() {
 	// pros::lcd::initialize();
 	controller.print(1, 1, "Starting Auton");
   	auton.AutoDrive();
-	// print position to brain screen
-	pros::Task screen_task([&]() {
-		while (true) {
-			// print robot location to the brain screen
-			pros::lcd::print(0, "X: %f", chassis.getPose().x); // x
-			pros::lcd::print(1, "Y: %f", chassis.getPose().y); // y
-			pros::lcd::print(2, "Theta: %f", chassis.getPose().theta); // heading
-			// pros::lcd::print(3, "LR: %f", verticalRotation.get_position());
-			// pros::lcd::print(4, "RR: %f", horizontalRotation.get_position());
-			// delay to save resources
-			pros::delay(20);
-		}
-	});
 }//
 
 /**
