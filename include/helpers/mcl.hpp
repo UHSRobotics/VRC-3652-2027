@@ -26,6 +26,10 @@ inline double getDouble(double min, double max) {
 class Mcl {
     public:
         Mcl();
+        Mcl(double start_x, double start_y, double start_theta, 
+            double pos_spread = XY_NOISE, double theta_spread = THETA_NOISE);
+        void set_pose(double start_x, double start_y, double start_theta, 
+                      double pos_spread = XY_NOISE, double theta_spread = THETA_NOISE);
         std::array<double, 3> run(const std::vector<Beam>& beams, double delta[3]);
         void update_step(double delta[3]);
         void resample_step(const std::vector<Beam>& beams);

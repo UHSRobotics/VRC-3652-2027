@@ -4,15 +4,29 @@
 #include <array>
 #include <cmath>
 
-Mcl::Mcl() {
-    particles.reserve(N_Particles);
-    for (int i = 0; i < N_Particles; i++) {
-        particles.push_back(Particle());
-    }
-    average_pose = {0.0, 0.0, 0.0};
+// Default constructor delegates to the parameterized one at (0, 0, 0) with 0 spread
+Mcl::Mcl() : Mcl(0.0, 0.0, 0.0, 0.0, 0.0) {}
+
+Mcl::Mcl(double start_x, double start_y, double start_theta, 
+         double pos_spread, double theta_spread) {
+    particles.resize(N_Particles);
     sum = 0.0;
     random_offset = 0.0;
+    set_pose(start_x, start_y, start_theta, pos_spread, theta_spread);
 }
+
+void Mcl::set_pose(double start_x, double start_y, double start_theta, 
+                   double pos_spread, double theta_spread) {
+    for (auto& particle : particles) {
+        particle.x = start_x + getDouble(-pos_spread, pos_spread);
+        particle.y = start_y + getDouble(-pos_spread, pos_spread);
+        particle.theta = start_theta + getDouble(-theta_spread, theta_spread);
+        particle.weight = 1.0 / N_Particles;
+    }
+    average_pose = {start_x, start_y, start_theta};
+}
+
+
 
 std::array<double, 3> Mcl::run(const std::vector<Beam>& beams, double delta[3]) {
     update_step(delta);
