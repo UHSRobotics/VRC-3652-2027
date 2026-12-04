@@ -110,17 +110,14 @@ void opcontrol() {
 	// pros::lcd::initialize();
 	// loop forever
 	while (true) {
-    drive.run(0);   // the argument is ignored; it uses Drivetrain::driveMode
-    // intake.holdControl(controller.get_digital(DIGITAL_L1),
-    //                    controller.get_digital(DIGITAL_L2));
-    m_elevator.elevator_control(controller.get_digital(DIGITAL_UP),
-                                controller.get_digital(DIGITAL_DOWN));
-	while(controller.get_digital(DIGITAL_A)){
-		m_elevator.move_to_height(50);
+		drive.run(0);   // the argument is ignored; it uses Drivetrain::driveMode
+		// intake.holdControl(controller.get_digital(DIGITAL_L1),
+		//                    controller.get_digital(DIGITAL_L2));
+		m_elevator.elevator_control(controller.get_digital(DIGITAL_UP),
+									controller.get_digital(DIGITAL_DOWN));
+		m_claw.claw_control(controller.get_digital(DIGITAL_R1), controller.get_digital(DIGITAL_R2));
+		// match_ldr.run(DIGITAL_A);
+		// wing_descore.run(DIGITAL_B);
+		pros::delay(20);
 	}
-    m_claw.claw_control(controller.get_digital(DIGITAL_R1), controller.get_digital(DIGITAL_R2));
-    // match_ldr.run(DIGITAL_A);
-    // wing_descore.run(DIGITAL_B);
-    pros::delay(20);
-}
 }
