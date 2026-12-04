@@ -1,51 +1,52 @@
-#include "../../include/helpers/particle.hpp"
-#include "../../include/helpers/mcl.hpp"
-#include <cmath>
+#include "helpers/particle.hpp"
+#include "helpers/mcl.hpp"
 #include <algorithm>
+#include <cmath>
+#include <limits>
 
-Particle Particle::copy() const {
-    return *this;
+using namespace mcl_config;
+
+void Particle::predict(double dFwd, double dTheta, double hMid, double dt) {
+    const double dist = std::abs(dFwd);
+    const double turn = std::abs(dTheta);
+
+    double fwd  = dFwd + randn(std::sqrt(K_FWD  * dist + K_TURN * turn + K_IDLE * dt));
+    double side =        randn(std::sqrt(K_SIDE * dist + K_TURN * turn + K_IDLE * dt));
+    double h    = hMid + randn(HEADING_SD);
+
+    x += fwd * std::sin(h) + side * std::cos(h);
+    y += fwd * std::cos(h) - side * std::sin(h);
+
+    const double lim = WALL - ROBOT_HALF;
+    x = std::clamp(x, -lim, lim);
+    y = std::clamp(y, -lim, lim);
 }
 
-void Particle::update_delta_noise(double delta[3]) {
-    x += XY_NOISE * getDouble(-1, 1) + delta[0];
-    y += XY_NOISE * getDouble(-1, 1) + delta[1];
-    theta += THETA_NOISE * getDouble(-1, 1) + delta[2];
+static double rayToWall(double px, double py, double dx, double dy) {
+    double best = std::numeric_limits<double>::infinity();
+    if (dx >  1e-9) best = std::min(best, ( WALL - px) / dx);
+    if (dx < -1e-9) best = std::min(best, (-WALL - px) / dx);
+    if (dy >  1e-9) best = std::min(best, ( WALL - py) / dy);
+    if (dy < -1e-9) best = std::min(best, (-WALL - py) / dy);
+    return best;
 }
 
-std::array<double, 3> Particle::expected_point(const Beam& beam) {
-    gtheta = theta + beam.angle;
-    return {x + beam.distance * std::cos(gtheta),
-            y + beam.distance * std::sin(gtheta),
-            gtheta};
-}
+double Particle::likelihood(const std::vector<Beam>& beams, double h) const {
+    const double s = std::sin(h), c = std::cos(h);
+    double w = 1.0;
 
-double Particle::distance_to_wall(std::array<double, 3> point) {
-    double c = std::cos(point[2]);
-    double s = std::sin(point[2]);
+    for (const Beam& b : beams) {
+        if (!b.valid) continue;
 
-    // Prevent division by zero when angle aligns with an axis
-    if (std::abs(c) < 1e-9) c = (c < 0) ? -1e-9 : 1e-9;
-    if (std::abs(s) < 1e-9) s = (s < 0) ? -1e-9 : 1e-9;
+        double sx = x + b.offX * c + b.offY * s;
+        double sy = y - b.offX * s + b.offY * c;
 
-    return std::min({
-        std::abs((point[0] - 72.0) / c),
-        std::abs((point[0] + 72.0) / c),
-        std::abs((point[1] - 72.0) / s),
-        std::abs((point[1] + 72.0) / s)
-    });
-}
+        double a = h + b.angle;
+        double expected = rayToWall(sx, sy, std::sin(a), std::cos(a));
 
-double Particle::gaussian(double x) {
-    return GAUSSIAN_FACTOR * 
-           std::exp(-0.5 * (x / GAUSSIAN_STDEV) * (x / GAUSSIAN_STDEV)) / 
-           (GAUSSIAN_STDEV * std::sqrt(2.0 * pi));
-}
-
-void Particle::update_weight(const std::vector<Beam>& beams) {
-    double sum = 0.0;
-    for (const auto& beam : beams) {
-        sum += gaussian(distance_to_wall(expected_point(beam)));
+        double sd  = SENSOR_SD_MIN + SENSOR_SD_PCT * expected;
+        double err = (b.distance - expected) / sd;
+        w *= std::exp(-0.5 * err * err) + OUTLIER_FLOOR;
     }
-    weight = sum;
+    return w;
 }

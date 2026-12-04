@@ -1,42 +1,54 @@
 #pragma once
-
-#include "./particle.hpp"
+#include "particle.hpp"
+#include <array>
 #include <random>
 #include <vector>
-#include <array>
 
-constexpr int    N_Particles = 100;
-constexpr double GAUSSIAN_STDEV = 1;
-constexpr double GAUSSIAN_FACTOR = 1;
-constexpr double THETA_NOISE = 2.0;
-constexpr double XY_NOISE = 1.0;
-constexpr double pi = 3.14159265358979323846;
+namespace mcl_config {
+    constexpr double PI            = 3.14159265358979323846;
+    constexpr int    N_PARTICLES   = 200;
+    constexpr double WALL          = 70.2;  //centre to inner wall
+    constexpr double ROBOT_HALF    = 7.0;   // robot center can't get closer than this to a wall
 
-inline std::mt19937& getEngine() {
-    static thread_local std::random_device rd;
-    static thread_local std::mt19937 engine(rd());
-    return engine;
+    constexpr double K_FWD         = 0.05;  // per inch driven
+    constexpr double K_SIDE        = 0.02;  // per inch driven, sideways
+    constexpr double K_TURN        = 0.30;  // per radian turned
+    constexpr double K_IDLE        = 0.02;  // per second, always
+    constexpr double HEADING_SD    = 0.01;  // IMU HEADING ERROR
+
+    // Sensor model
+    constexpr double SENSOR_SD_MIN = 0.75;  // inches
+    constexpr double SENSOR_SD_PCT = 0.05;  // +5% of the expected distance
+    constexpr double OUTLIER_FLOOR = 0.05;  // chance a beam hit a robot or game element
 }
 
-inline double getDouble(double min, double max) {
-    std::uniform_real_distribution<double> dist(min, max);
-    return dist(getEngine());
+inline std::mt19937& rng() { static std::mt19937 engine(3652); return engine; }
+
+inline double randn(double sd) {
+    if (sd <= 0) return 0;
+    std::normal_distribution<double> d(0.0, sd);
+    return d(rng());
+}
+
+inline double randu(double lo, double hi) {
+    std::uniform_real_distribution<double> d(lo, hi);
+    return d(rng());
 }
 
 class Mcl {
-    public:
-        Mcl();
-        Mcl(double start_x, double start_y, double start_theta, 
-            double pos_spread = XY_NOISE, double theta_spread = THETA_NOISE);
-        void set_pose(double start_x, double start_y, double start_theta, 
-                      double pos_spread = XY_NOISE, double theta_spread = THETA_NOISE);
-        std::array<double, 3> run(const std::vector<Beam>& beams, double delta[3]);
-        void update_step(double delta[3]);
-        void resample_step(const std::vector<Beam>& beams);
-    private:
-        std::vector<Particle> particles;
-        std::array<double, 3> average_pose; 
-        double sum;
-        std::vector<double> sum_weights;
-        double random_offset;
+public:
+    void set_pose(double x, double y, double spread = 1.5);
+    void predict(double dFwd, double dTheta, double headingMid, double dt);
+    bool correct(const std::vector<Beam>& beams, double heading);
+
+    std::array<double, 2> estimate() const { return est; }
+    double spread() const { return sd; }
+
+private:
+    std::vector<Particle> particles = std::vector<Particle>(mcl_config::N_PARTICLES);
+    std::array<double, 2> est{0, 0};
+    double sd = 0;
+
+    void normalize_and_estimate();
+    void resample();
 };
