@@ -15,15 +15,16 @@ Elevator::Elevator() {
     });
 }
 
+void Elevator::set_setpoint(double new_setpoint) {
+    setpoint.store(new_setpoint); // Store the new setpoint atomically
+}
+
+
 void Elevator::elevator_control(bool UP, bool DOWN) {
     if (UP) {
-        double current = setpoint.load(); // Get the current setpoint via atomic load
-        setpoint.store(current + 1.0); // Store the new setpoint via atomic store, 
-                                       //increasing by 1 unit since last load
+        set_setpoint(setpoint.load() + 1.0); // Load the current setpoint, increment by 1, and store it back atomically
     } else if (DOWN) {
-        double current = setpoint.load(); // Get the current setpoint via atomic load
-        setpoint.store(current - 1.0); // Store the new setpoint via atomic store, 
-                                       // decreasing by 1 unit since last load
+        set_setpoint(setpoint.load() - 1.0); // Load the current setpoint, decrement by 1, and store it back atomically
     }
 }
 
