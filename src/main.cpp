@@ -31,10 +31,9 @@ void initialize() {
 	chassis.calibrate(); // calibrate sensors
 	chassis.setPose(0, 0, 0);
 	pros::lcd::initialize();
-	m_elevator.init();
 	leftMotors.set_brake_modes(BRAKE);
 	rightMotors.set_brake_modes(BRAKE);
-	elevator.set_brake_modes(BRAKE);
+	m_elevator.init();
 	// print position to brain screen
 	pros::Task screen_task([&]() {
 		while (true) {

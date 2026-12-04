@@ -1,102 +1,85 @@
 #include "../../include/robot/elevator.hpp"
 #include "../../include/globals.hpp"
+#include <cmath>
 
 Elevator::Elevator() {
-    change = 0.0;
+    setpoint.store(0.0);
     speed = 0.0;
 }
 
 void Elevator::init() {
+    elevator.set_brake_modes(HOLD);
     elevator.brake();
-    change = 0.0;
-    speed = 0.0;
+
     elevator_devices::rotation_sensor.reset_position();
+    set_setpoint(get_elevator_height());
+    static pros::Task elevatorTask([this]() {
+        while (true) {
+            elevator_movement();
+            pros::delay(20);
+        }
+    });
+}
+
+void Elevator::set_setpoint(double new_setpoint) {
+    if (new_setpoint > elevator_config::maximum_height)
+    {
+        new_setpoint = elevator_config::maximum_height;
+    }
+    else if (new_setpoint < elevator_config::minimum_height)
+    {
+        new_setpoint = elevator_config::minimum_height;
+    }
+
+    setpoint.store(new_setpoint);
 }
 
 void Elevator::elevator_control(bool UP, bool DOWN) {
-    int direction = (int)UP - (int)DOWN;
-    if (direction == 0)
+    if (UP)
     {
-        speed = 0;
+        set_setpoint(setpoint.load() + 1.0);
     }
-    else if (direction * change > 0)
+    else if (DOWN)
     {
-        speed += 2;
-        if (speed > 100)
-        {
-            speed = 100;
-        }
+        set_setpoint(setpoint.load() - 1.0);
     }
-    else
-    {
-        speed = 30;
-    }
-    change = direction;
-    elevator_movement(change, speed);
 }
 
 double Elevator::get_elevator_position() {
-    double position = elevator_devices::rotation_sensor.get_position();
-    return position / 100.0;
+    return elevator_devices::rotation_sensor.get_position() / 100.0;
 }
 
-bool Elevator::movement_allowed(double direction) {
-    const double elevator_position = get_elevator_position();
-    const double elevator_height = elevator_config::height_conversion_factor * elevator_position;
-    if (direction > 0 && elevator_height >= elevator_config::maximum_height)
-    {
-        return false;
-    }
-    if (direction < 0 && elevator_height <= elevator_config::minimum_height)
-    {
-        return false;
-    }
-    return true;
-}
-
-void Elevator::elevator_movement(float change, float speed) {
-    if (change == 0 || speed <= 0)
-    {
-        elevator.brake();
-        return;
-    }
-    if (!movement_allowed(change))
-    {
-        elevator.brake();
-        return;
-    }
-    if (speed > 127)
-    {
-        speed = 127;
-    }
-    if (change > 0)
-    {
-        elevator.move(speed);
-    }
-    else
-    {
-        elevator.move(-speed);
-    }
+double Elevator::get_elevator_height() {
+    return get_elevator_position() * elevator_config::height_conversion_factor;
 }
 
 void Elevator::set_voltage(double voltage) {
-    if (voltage == 0)
-    {
-        elevator.move_voltage(0);
-        return;
-    }
-    if (!movement_allowed(voltage))
-    {
-        elevator.move_voltage(0);
-        return;
-    }
-    if (voltage > 12000)
-    {
-        voltage = 12000;
-    }
-    else if (voltage < -12000)
-    {
-        voltage = -12000;
-    }
     elevator.move_voltage(voltage);
+}
+
+void Elevator::elevator_movement() {
+    double target = setpoint.load();
+    double elevator_height = get_elevator_height();
+    double error = target - elevator_height;
+    if (std::abs(error) <= elevator_config::margin_of_error)
+    {
+        elevator.brake();
+        return;
+    }
+    double kP = 15.0;
+    double min_power = 20.0;
+    double calculated_speed = std::abs(error) * kP;
+    if (calculated_speed < min_power)
+    {
+        calculated_speed = min_power;
+    }
+
+    if (calculated_speed > 127)
+    {
+        calculated_speed = 127;
+    }
+
+    speed = (error < 0) ? -calculated_speed : calculated_speed;
+
+    elevator.move(speed);
 }

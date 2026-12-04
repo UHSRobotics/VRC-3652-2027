@@ -62,6 +62,9 @@ namespace elevator_config {
     constexpr double height_conversion_factor = 28.8; //TODO: SET TO ACTUAL
     constexpr double maximum_height = elevator_rotation_max_setpoint * height_conversion_factor;
     constexpr double minimum_height = elevator_rotation_min_setpoint * height_conversion_factor;
+
+    //starting values from B, need to change for A
+    constexpr double margin_of_error = 0.02;
 }
 
 // ELEVATOR SENSOR
