@@ -1,15 +1,13 @@
 #include "../../include/robot/pneumatic.hpp"
 #include "../../include/globals.hpp"
-Pneumatic::Pneumatic() {}
-
+Pneumatic::Pneumatic() {
+    is_closed = false;
+}
 void Pneumatic::claw_extension(bool extension){
-    if (extension)
-    {
-        piston1.set_value(true);
-        piston2.set_value(true);
-    }
-    else{
-        piston1.set_value(false);
-        piston2.set_value(false);
-    }
+    is_closed = extension;
+    piston1.set_value(is_closed);
+    piston2.set_value(is_closed);
+}
+void Pneumatic::toggle(){
+    claw_extension(!is_closed);
 }

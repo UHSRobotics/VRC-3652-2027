@@ -30,7 +30,6 @@
 #define RIGHT_BACK_MOTOR_PORT 3
 // #define ANALOG_SENSOR_PORT_ELEVATOR_UP 0 //TODO: SET PORT!!!
 // #define ANALOG_SENSOR_PORT_ELEVATOR_DOWN 0 //TODO: SET PORT!!!
-#define ROTATION_PORT 0 //TODO: SET PORT!!!
 // CHASSIS VALUES
 #define RPM 450
 #define TRACK_WIDTH 11.5
@@ -55,14 +54,21 @@ extern bool isIntakeActive;
 #define DESCORE 'A'
 
 // TOGGLE VARIABLES
-extern double margin_of_error;
-extern double height_elevator;
-extern double height_conversion_factor;
-extern float maximum_height;
-extern float minimum_height;
-extern int intake_state;
-extern int elevator_rotation_max_setpoint;
-extern int elevator_rotation_min_setpoint;
+// ELEVATOR CONFIGURATION
+namespace elevator_config {
+    constexpr int rotation_sensor_port = 0; // TODO: SET TO ACTUAL
+    constexpr bool rotation_sensor_reversed = false;
+    constexpr double elevator_rotation_max_setpoint = 53.0; //TODO: SET TO ACTUAL
+    constexpr double elevator_rotation_min_setpoint = -5.0; //TODO: SET TO ACTUAL
+    constexpr double height_conversion_factor = 28.8; //TODO: SET TO ACTUAL
+    constexpr double maximum_height = elevator_rotation_max_setpoint * height_conversion_factor;
+    constexpr double minimum_height = elevator_rotation_min_setpoint * height_conversion_factor;
+}
+
+// ELEVATOR SENSOR
+namespace elevator_devices {
+    extern pros::Rotation rotation_sensor;
+}
 extern bool trapdoorb_state;
 extern bool trapdoorm_state;
 extern bool loader_state;
@@ -109,7 +115,6 @@ extern pros::Motor_Group leftMotors;
 extern pros::Motor_Group rightMotors;
 // extern pros::ADIAnalogIn sensor_elevator_up;
 // extern pros::ADIAnalogIn sensor_elevator_down;
-extern pros::Rotation rotation_sensor;
 // SUBSYSTEMS DEVICES
 extern pros::Motor intakeMotor;
 // SENSOR DEVICES

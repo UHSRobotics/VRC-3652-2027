@@ -31,7 +31,7 @@ void initialize() {
 	chassis.calibrate(); // calibrate sensors
 	chassis.setPose(0, 0, 0);
 	pros::lcd::initialize();
-	pros::lcd::initialize();
+	m_elevator.init();
 	leftMotors.set_brake_modes(BRAKE);
 	rightMotors.set_brake_modes(BRAKE);
 	elevator.set_brake_modes(BRAKE);
@@ -43,13 +43,16 @@ void initialize() {
 			pros::lcd::print(0, "X: %f", p.x); // x
 			pros::lcd::print(1, "Y: %f", p.y); // y
 			pros::lcd::print(2, "Theta: %f", p.theta); // heading
+			const double elevator_position = m_elevator.get_elevator_position();
+			pros::lcd::print(3, "Elevator deg: %.2f       ", elevator_position);
+			
 			// pros::lcd::print(3, "LR: %f", verticalRotation.get_position());
 			// pros::lcd::print(4, "RR: %f", horizontalRotation.get_position());
 			// delay to save resources
 			pros::delay(20);
 		}
 	});
-}
+	}
 
 /**
  * Runs while the robot is in the disabled state of Field Management System or
@@ -125,7 +128,9 @@ void opcontrol() {
 		
 
 		m_elevator.elevator_control(controller.get_digital(DIGITAL_UP), controller.get_digital(DIGITAL_DOWN));
-		pneumatic_claw.claw_extension(controller.get_digital(DIGITAL_X));
+		if (controller.get_digital_new_press(DIGITAL_X)){
+			pneumatic_claw.toggle();
+		}
 
 		// Run driver control based on mode selected
 		drive.run(drive.CURVATURE_DRIVE);
