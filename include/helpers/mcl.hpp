@@ -43,6 +43,7 @@ public:
 
     std::array<double, 2> estimate() const { return est; }
     double spread() const { return sd; }
+    void start_mcl();
 
 private:
     std::vector<Particle> particles = std::vector<Particle>(mcl_config::N_PARTICLES);

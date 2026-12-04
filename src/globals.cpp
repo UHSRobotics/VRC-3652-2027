@@ -73,6 +73,11 @@ lemlib::OdomSensors odomSensors(nullptr,
                             nullptr,
                             &inertial);
 
+//distance sensors
+pros::Distance distLeft(DIST_LEFT_PORT);
+pros::Distance distRight(DIST_RIGHT_PORT);
+pros::Distance distBack(DIST_BACK_PORT);
+
 lemlib::ControllerSettings lateralPID( 7,   // 7: kP — proportional gain //TODO
                                         0,    // 0: kI — integral gain  //TODO
                                         6,    // 6: kD — derivative gain //TODO
