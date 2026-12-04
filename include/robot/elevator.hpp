@@ -1,4 +1,6 @@
 #pragma once
+#include <atomic>
+
 class Elevator {
   public:
     Elevator();
