@@ -73,27 +73,27 @@ lemlib::OdomSensors odomSensors(nullptr,
                             nullptr,
                             &inertial);
 
-lemlib::ControllerSettings lateralPID( 0,   // 7: kP — proportional gain //TODO
+lemlib::ControllerSettings lateralPID( 7,   // 7: kP — proportional gain //TODO
                                         0,    // 0: kI — integral gain  //TODO
-                                        0,    // 6: kD — derivative gain //TODO
-                                        0, // 3: anti windup  //TODO
-                                        0, // 1: small error range, in inches //TODO
-                                        0, // 100: small error range timeout, in milliseconds //TODO
-                                        0, // 3: large error range, in inches //TODO
-                                        0, // 500: large error range timeout, in milliseconds //TODO
-                                        0 // 200: maximum acceleration (slew) //TODO
+                                        6,    // 6: kD — derivative gain //TODO
+                                        3, // 3: anti windup  //TODO
+                                        1, // 1: small error range, in inches //TODO
+                                        100, // 100: small error range timeout, in milliseconds //TODO
+                                        3, // 3: large error range, in inches //TODO
+                                        500, // 500: large error range timeout, in milliseconds //TODO
+                                        200 // 200: maximum acceleration (slew) //TODO
 );
 
 // angular PID controller
-lemlib::ControllerSettings angularPID(  0,    // 2: kP — proportional gain //TODO
+lemlib::ControllerSettings angularPID(  2,    // 2: kP — proportional gain //TODO
                                         0.00, // 0.00: kI — integral gain //TODO
-                                        0,    // 11: kD — derivative gain //TODO
-                                        0, // 3: anti windup //TODO
-                                        0, // 1: small error range, in inches //TODO
-                                        0, // 100: small error range timeout, in milliseconds //TODO
-                                        0, // 3: large error range, in inches //TODO
-                                        0, // 500: large error range timeout, in milliseconds //TODO
-                                        0 // 200: maximum acceleration (slew) //TODO
+                                        11,    // 11: kD — derivative gain //TODO
+                                        3, // 3: anti windup //TODO
+                                        1, // 1: small error range, in inches //TODO
+                                        100, // 100: small error range timeout, in milliseconds //TODO
+                                        3, // 3: large error range, in inches //TODO
+                                        500, // 500: large error range timeout, in milliseconds //TODO
+                                        200 // 200: maximum acceleration (slew) //TODO
 );
 
 lemlib::Chassis chassis(drivetrain, // drivetrain settings
