@@ -14,8 +14,8 @@ pros::Motor leftBackMotor(LEFT_BACK_MOTOR_PORT, BLUE);
 pros::Motor rightFrontMotor(RIGHT_FRONT_MOTOR_PORT, BLUE);
 // pros::Motor rightMiddleMotor(RIGHT_MIDDLE_MOTOR_PORT, BLUE);
 pros::Motor rightBackMotor(RIGHT_BACK_MOTOR_PORT, BLUE);
-pros::ADIDigitalOut piston1('A', false); //TODO: Set port
-pros::ADIDigitalOut piston2('B', false); //TODO: Set port
+pros::ADIDigitalOut piston1_claw('A', false); //TODO: Set port
+pros::ADIDigitalOut piston2_claw('B', false); //TODO: Set port
 // !TODO MOTOR GROUP GOES HERE
 // pros::Motor_Group leftMotors({leftFrontMotor, leftMiddleMotor, leftBackMotor});
 // pros::Motor_Group rightMotors({rightFrontMotor, rightMiddleMotor, rightBackMotor});
@@ -24,7 +24,7 @@ pros::ADIDigitalOut piston2('B', false); //TODO: Set port
 
 // ELEVATOR SENSOR
 namespace elevator_devices {
-    pros::Rotation rotation_sensor(elevator_config::rotation_sensor_port,elevator_config::rotation_sensor_reversed);
+    pros::Rotation rotation_sensor(elevator_config::rotation_sensor_port);
 }
 pros::Motor_Group leftMotors({leftFrontMotor, leftBackMotor});
 pros::Motor_Group rightMotors({rightFrontMotor, rightBackMotor});

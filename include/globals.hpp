@@ -57,7 +57,6 @@ extern bool isIntakeActive;
 // ELEVATOR CONFIGURATION
 namespace elevator_config {
     constexpr int rotation_sensor_port = 0; // TODO: SET TO ACTUAL
-    constexpr bool rotation_sensor_reversed = false;
     constexpr double elevator_rotation_max_setpoint = 53.0; //TODO: SET TO ACTUAL
     constexpr double elevator_rotation_min_setpoint = -5.0; //TODO: SET TO ACTUAL
     constexpr double height_conversion_factor = 28.8; //TODO: SET TO ACTUAL
@@ -103,8 +102,8 @@ extern pros::Motor leftBackMotor;
 extern pros::Motor rightFrontMotor;
 // extern pros::Motor rightMiddleMotor;
 extern pros::Motor rightBackMotor;
-extern pros::ADIDigitalOut piston1;
-extern pros::ADIDigitalOut piston2;
+extern pros::ADIDigitalOut piston1_claw;
+extern pros::ADIDigitalOut piston2_claw;
 
 // extern pros::Motor leftMotor;
 // extern pros::Motor rightMotor;
