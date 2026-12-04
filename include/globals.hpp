@@ -57,6 +57,9 @@ extern bool isIntakeActive;
 // SENSORS
 #define INERTIAL 6
 #define VERTICAL_ROTATION 10
+#define DIST_LEFT_PORT  0   // TODO
+#define DIST_RIGHT_PORT 0   // TODO
+#define DIST_BACK_PORT  0   // TODO
 
 // PNEUMATICS
 #define TRAPDOOR_B 'H'
@@ -118,6 +121,7 @@ extern pros::Motor intakeMotor;
 // extern pros::Optical optical;
 extern pros::Imu inertial;
 extern pros::Rotation verticalRotation;
+extern pros::Distance distLeft, distRight, distBack;
 // extern pros::Rotation horizontalRotation;
 
 // PNEUMATIC DEVICES

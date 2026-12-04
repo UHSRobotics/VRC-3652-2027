@@ -58,42 +58,47 @@ pros::Controller controller(CONTROLLER);
 // LEMLIB
 lemlib::Drivetrain drivetrain(&leftMotors,
                               &rightMotors,
-                              TRACK_WIDTH,
-                              SIZE_275,
-                              RPM,
-                              2);
+                              TRACK_WIDTH, //TODO
+                              SIZE_275,//TODO
+                              RPM,//TODO
+                              2);//TODO
 
 // Odometry Setup
-lemlib::TrackingWheel verticalTracking(&verticalRotation, SIZE_275, VERTICAL_DISPLACEMENT);
+// lemlib::TrackingWheel verticalTracking(&verticalRotation, SIZE_275, VERTICAL_DISPLACEMENT);
 // lemlib::TrackingWheel horizontalTracking(&horizontalRotation, SIZE_2, HORIZONTAL_DISPLACEMENT);
 
-lemlib::OdomSensors odomSensors(&verticalTracking,  
+lemlib::OdomSensors odomSensors(nullptr,  
                             nullptr,
                             nullptr,
                             nullptr,
                             &inertial);
 
-lemlib::ControllerSettings lateralPID( 7,   // kP — proportional gain
-                                        0,    // kI — integral gain
-                                        6,    // kD — derivative gain
-                                        3, // anti windup
-                                        1, // small error range, in inches
-                                        100, // small error range timeout, in milliseconds
-                                        3, // large error range, in inches
-                                        500, // large error range timeout, in milliseconds
-                                        20 // maximum acceleration (slew)
+//distance sensors
+pros::Distance distLeft(DIST_LEFT_PORT);
+pros::Distance distRight(DIST_RIGHT_PORT);
+pros::Distance distBack(DIST_BACK_PORT);
+
+lemlib::ControllerSettings lateralPID( 7,   // 7: kP — proportional gain //TODO
+                                        0,    // 0: kI — integral gain  //TODO
+                                        6,    // 6: kD — derivative gain //TODO
+                                        3, // 3: anti windup  //TODO
+                                        1, // 1: small error range, in inches //TODO
+                                        100, // 100: small error range timeout, in milliseconds //TODO
+                                        3, // 3: large error range, in inches //TODO
+                                        500, // 500: large error range timeout, in milliseconds //TODO
+                                        200 // 200: maximum acceleration (slew) //TODO
 );
 
 // angular PID controller
-lemlib::ControllerSettings angularPID(  2,    // kP — proportional gain
-                                        0.00,    // kI — integral gain
-                                        11,   // kD — derivative gain
-                                        3, // anti windup
-                                        1, // small error range, in inches
-                                        100, // small error range timeout, in milliseconds
-                                        3, // large error range, in inches
-                                        500, // large error range timeout, in milliseconds
-                                        0 // maximum acceleration (slew)
+lemlib::ControllerSettings angularPID(  2,    // 2: kP — proportional gain //TODO
+                                        0.00, // 0.00: kI — integral gain //TODO
+                                        11,    // 11: kD — derivative gain //TODO
+                                        3, // 3: anti windup //TODO
+                                        1, // 1: small error range, in inches //TODO
+                                        100, // 100: small error range timeout, in milliseconds //TODO
+                                        3, // 3: large error range, in inches //TODO
+                                        500, // 500: large error range timeout, in milliseconds //TODO
+                                        200 // 200: maximum acceleration (slew) //TODO
 );
 
 lemlib::Chassis chassis(drivetrain, // drivetrain settings

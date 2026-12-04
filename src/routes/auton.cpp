@@ -1,6 +1,7 @@
 #include "../../include/robot/auton.hpp"
 #include "../../include/globals.hpp"
 #include "../../include/robot/intake.hpp"
+#include "../../include/helpers/mcl_task.hpp"
 
 // Default Starting Route
 Autonomous::ROUTINE Autonomous::auton = SAWP;
@@ -9,7 +10,7 @@ std::string Autonomous::autonName = "Solo - AWP";
 Intake intakemotors;
 
 void auton_l(){
-    chassis.setPose(-51.22, 11.63, 61);
+    setRobotPose(-51.22, 11.63, 61);
     descore.set_value(true);
     pros::delay(100);
     descore.set_value(false);
@@ -43,7 +44,7 @@ void auton_l(){
 }
 
 void auton_r(){
-    chassis.setPose(-51.22, -11.63, 119);
+    setRobotPose(-51.22, -11.63, 119);
     descore.set_value(true);
     pros::delay(100);
     descore.set_value(false);
@@ -77,7 +78,7 @@ void auton_r(){
 
 int squareTimeout = 1250;
 void square_auto(){
-  chassis.setPose(0, 0, 0);
+  setRobotPose(0, 0, 0);
   chassis.moveToPoint(0,48,squareTimeout, {.maxSpeed=120});
   //chassis.turnToPoint(-48,48,squareTimeout, {.maxSpeed=120});
   chassis.moveToPoint(-48,48,squareTimeout, {.maxSpeed=120});
@@ -89,7 +90,7 @@ void square_auto(){
 }
 
 void sawp(){
-    chassis.setPose(-51.22, -11.63, 119);
+    setRobotPose(-51.22, -11.63, 119);
     descore.set_value(true);
     pros::delay(100);
     descore.set_value(false);
@@ -114,7 +115,7 @@ void sawp(){
     pros::delay(1700);
     //Turn to face heading 0;
     chassis.turnToHeading(0, 500, {.minSpeed = 127});
-    chassis.setPose(-25.34, -41.42, chassis.getPose().theta);
+    setRobotPose(-25.34, -41.42, chassis.getPose().theta);
     pros::delay(10);
     match_loader.set_value(false);
     chassis.moveToPoint(-25, 0, 600, {.maxSpeed = 120, .earlyExitRange = 2.0});
@@ -152,7 +153,7 @@ void sawp(){
 // 2 long goal
 
 void skills() {
-  chassis.setPose(-48.68, 17.50, 90);
+  setRobotPose(-48.68, 17.50, 90);
   descore.set_value(true);
   intakemotors.moveForward(127);
   
@@ -163,7 +164,7 @@ void skills() {
   pros::delay(500);
   intakemotors.moveForward(127);
   pros::delay(100);
-  chassis.setPose(-9, 9, chassis.getPose().theta);
+  setRobotPose(-9, 9, chassis.getPose().theta);
 
   // LONG GOAL 1
   // go to loader
@@ -198,7 +199,7 @@ void skills() {
   chassis.moveToPoint(26, 48.5, 5000,{.forwards=false,.maxSpeed=70},false);
   pros::delay(2100);
   
-  chassis.setPose(28.1, 48, 90); // for testing leave it here but during skills delete
+  setRobotPose(28.1, 48, 90); // for testing leave it here but during skills delete
   match_loader.set_value(false);
 
   // BLUE PARK ZONE CLEAR
@@ -214,7 +215,7 @@ void skills() {
   chassis.moveToPoint(64, -35, 2000, {.maxSpeed = 120});
   // try to reset odom
   pros::delay(2000);
-  chassis.setPose(62, chassis.getPose().y, chassis.getPose().theta);
+  setRobotPose(62, chassis.getPose().y, chassis.getPose().theta);
   chassis.turnToHeading(100, 5000);
   // FINISHING MIDDLE GOAL
   // go to middle and score remaining blocks
@@ -228,7 +229,7 @@ void skills() {
   pros::delay(2000);
 
   //Reset 
-  chassis.setPose(11, -11, 135);
+  setRobotPose(11, -11, 135);
   pros::delay(100);
   match_loader.set_value(true);
   intakemotors.moveForward(127);
@@ -261,7 +262,7 @@ void skills() {
   pros::delay(2000);
   match_loader.set_value(false);
   //Reset Odom
-  chassis.setPose(-28.1, -48, 270);
+  setRobotPose(-28.1, -48, 270);
 
   // PARK
   chassis.moveToPoint(-53, -30, 1000, {.minSpeed = 127, .earlyExitRange = 1.0});
@@ -275,7 +276,7 @@ void skills() {
 
 // // Red Left
 void Autonomous::Auton1() {
-//   chassis.setPose(0, 0, 0);
+//   setRobotPose(0, 0, 0);
 //   chassis.moveToPoint(0, 24, 5000, {.maxSpeed = 50});
 //   chassis.turnToHeading(180, 1000);
 
@@ -284,8 +285,8 @@ void Autonomous::Auton1() {
 // // Red Side | Mogo Rush | 5 Rings | AWP
 void Autonomous::Auton2() { 
 
-//   chassis.setPose(58.706, -29.938, 90);
-//   // chassis.setPose(56.585, -57, 135);
+//   setRobotPose(58.706, -29.938, 90);
+//   // setRobotPose(56.585, -57, 135);
 
 //   //Get First Mogo + Score Preload
 //   chassis.moveToPoint(13, -42, 5000, {.forwards = false, .maxSpeed = 127});
@@ -354,7 +355,7 @@ void Autonomous::Auton3() {
 // // Blue Right Mogo Side(2 Mogos, 1 Rings/Goal, Corner Clear)
 void Autonomous::Auton4() {
 //   //intake in
-//   chassis.setPose(180, -60, 0, false);
+//   setRobotPose(180, -60, 0, false);
 //   chassis.turnToHeading(-20, 500);
 //   chassis.moveToPose(5, -120, 20, 2000, {.maxSpeed = 80});
 //   //clamp clamp
@@ -386,7 +387,7 @@ void Autonomous::AutoDrive() {
       sawp();
       break;
    case BLUE_LEFT:
-      chassis.setPose(0,0,0);
+      setRobotPose(0,0,0);
       chassis.moveToPoint(0, 5, 5000);
       break;
    case BLUE_RIGHT:

@@ -10,6 +10,7 @@
 #include "../include/robot/colorSorter.hpp"
 #include "../include/robot/elevator.hpp"
 #include "../include/robot/claw.hpp"
+#include "../include/helpers/mcl_task.hpp"
 
 // Robot Instances
 AutonSelector autonSelector(5);
@@ -29,23 +30,29 @@ Claw m_claw;
  * to keep execution time for this mode under a few seconds.
  */
 void initialize() {
-    pros::lcd::initialize();          // first, before anything prints
+    pros::lcd::initialize();          
     chassis.calibrate();
-    chassis.setPose(0, 0, 0);
+    setRobotPose(0, 0, 0); 
+    startMcl();
     leftMotors.set_brake_modes(BRAKE);
     rightMotors.set_brake_modes(BRAKE);
 
     static pros::Task screenTask([]() {
 		while (true) {
+			
 			lemlib::Pose pose = chassis.getPose();
+			auto est = mcl.estimate();
 			double elevPos = m_elevator.get_elevator_position();
 
-			pros::lcd::print(0, "X: %.2f", pose.x);
-			pros::lcd::print(1, "Y: %.2f", pose.y);
-			pros::lcd::print(2, "Theta: %.2f", pose.theta);
-			pros::lcd::print(3, "Elev: %.1f deg", elevPos);
-			pros::lcd::print(4, "Elev height: %.1f", elevPos / elevator_config::height_conversion_factor);
-			pros::lcd::print(5, "claw: %d R1:%d R2:%d",
+			pros::lcd::print(0, "Odom X: %.2f  Y: %.2f", pose.x, pose.y);
+            pros::lcd::print(1, "MCL  X: %.2f  Y: %.2f", est[0], est[1]);
+            pros::lcd::print(2, "Theta: %.2f  Spread: %.2f", pose.theta, mcl.spread());
+			pros::lcd::print(3, "X: %.2f", pose.x);
+			pros::lcd::print(4, "Y: %.2f", pose.y);
+			pros::lcd::print(5, "Theta: %.2f", pose.theta);
+			pros::lcd::print(6, "Elev: %.1f deg", elevPos);
+			pros::lcd::print(7, "Elev height: %.1f", elevPos / elevator_config::height_conversion_factor);
+			pros::lcd::print(8, "claw: %d R1:%d R2:%d",
                  (int)clawMotor.get_position(),
                  controller.get_digital(DIGITAL_R1),
                  controller.get_digital(DIGITAL_R2));
@@ -87,23 +94,9 @@ void competition_initialize() {
  * from where it left off.
  */
 void autonomous() {
-	// pros::lcd::initialize();
-	controller.print(1, 1, "Starting Auton");
-  	auton.AutoDrive();
-	// print position to brain screen
-	pros::Task screen_task([&]() {
-		while (true) {
-			// print robot location to the brain screen
-			pros::lcd::print(0, "X: %f", chassis.getPose().x); // x
-			pros::lcd::print(1, "Y: %f", chassis.getPose().y); // y
-			pros::lcd::print(2, "Theta: %f", chassis.getPose().theta); // heading
-			// pros::lcd::print(3, "LR: %f", verticalRotation.get_position());
-			// pros::lcd::print(4, "RR: %f", horizontalRotation.get_position());
-			// delay to save resources
-			pros::delay(20);
-		}
-	});
-}//
+    controller.print(1, 1, "Starting Auton");
+    auton.AutoDrive();
+}
 
 /**
  * Runs the operator control code. This function will be started in its own task
