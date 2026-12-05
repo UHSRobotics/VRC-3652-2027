@@ -54,7 +54,7 @@ namespace elevator_config {
 extern bool isIntakeActive;
 
 // SENSORS
-#define INERTIAL 6
+#define INERTIAL 4
 #define VERTICAL_ROTATION 10
 
 // PNEUMATICS

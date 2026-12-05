@@ -29,7 +29,7 @@ Claw m_claw;
  */
 void initialize() {
 	chassis.calibrate();
-    chassis.setPose(0, 0, 0);
+    chassis.setPose(0,0,0);
     leftMotors.set_brake_mode_all(BRAKE);
 	rightMotors.set_brake_mode_all(BRAKE);
 
