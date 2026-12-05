@@ -9,7 +9,7 @@ void Claw::catches() {
      clawMotor.move(127); 
 }
 void Claw::open()    {
-     clawMotor.move(-127); 
+     clawMotor.move(-63); 
 }
 void Claw::claw_control(bool OPEN, bool CLOSE) {
     if (OPEN) {

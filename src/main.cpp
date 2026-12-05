@@ -136,9 +136,9 @@ void opcontrol() {
 	while (true) {
 		drive.run(0);
 		
-		m_elevator.elevator_control(controller.get_digital(DIGITAL_R2),
-									controller.get_digital(DIGITAL_L2));
-		m_claw.claw_control(controller.get_digital(DIGITAL_R1), controller.get_digital(DIGITAL_L1));
+		m_elevator.elevator_control(controller.get_digital(DIGITAL_UP),
+									controller.get_digital(DIGITAL_DOWN));
+		m_claw.claw_control(controller.get_digital(DIGITAL_R2), controller.get_digital(DIGITAL_R1));
 		pros::delay(20);
 	}
 }
