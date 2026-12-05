@@ -5,42 +5,65 @@
 #include "../include/robot/claw.hpp"
 
 // Default Starting Route
-Autonomous::ROUTINE Autonomous::auton = AUTON_2;
-std::string Autonomous::autonName = "auton2";
+Autonomous::ROUTINE Autonomous::auton = AUTON_1;
+std::string Autonomous::autonName = "auton1";
 
 extern Elevator m_elevator;
 extern Claw m_claw;
 
 void auton_1(){
+  //sets initial pose
   chassis.setPose(-1.171,-65.417, 0);
+  //first toggle prep
   chassis.moveToPose(-1.171,-40.417, 0, 1500);
   chassis.waitUntilDone();
   chassis.moveToPose(-1.171, -90, 0, 2750, {.forwards = false, .maxSpeed = 60});
   chassis.waitUntilDone();
+  //move backwards
   chassis.moveToPose(-1.71, -60, 0, 800, {.maxSpeed=60});
-  m_elevator.set_setpoint(6.5);
+  m_elevator.set_setpoint(7.5);
   chassis.waitUntilDone();
-  chassis.moveToPose( -20,-55.17, 75, 1350, {.maxSpeed= 75});
+  //move towards goal
+  chassis.moveToPose( -20,-55.17, 80, 1250, {.maxSpeed= 75});
   chassis.waitUntilDone();
+  chassis.tank(20, 70);
+  pros::delay(500);
+  chassis.waitUntilDone();
+  chassis.tank(-20, -20);
+  pros::delay(250);
+  chassis.waitUntilDone();
+  chassis.tank(0, 0);
   pros::delay(1000);
   m_claw.open();
 }
 
 void auton_2(){
+  //sets initial pose
   chassis.setPose(-1.171,-65.417, 0);
+  //first toggle prep
   chassis.moveToPose(-1.171,-40.417, 0, 1500);
   chassis.waitUntilDone();
   chassis.moveToPose(-1.171, -90, 0, 2750, {.forwards = false, .maxSpeed = 60});
   chassis.waitUntilDone();
+  //second toggle prep
   chassis.moveToPose(-1.171,-40.417, 0, 1500);
   chassis.waitUntilDone();
   chassis.moveToPose(-1.171, -90, 0, 2750, {.forwards = false, .maxSpeed = 60});
   chassis.waitUntilDone();
+  //move backwards
   chassis.moveToPose(-1.71, -60, 0, 800, {.maxSpeed=60});
-  m_elevator.set_setpoint(6.5);
+  m_elevator.set_setpoint(7.5);
   chassis.waitUntilDone();
-  chassis.moveToPose( -20,-55.17, 75, 1350, {.maxSpeed= 75});
+  //move towards goal
+  chassis.moveToPose( -20,-55.17, 80, 1250, {.maxSpeed= 75});
   chassis.waitUntilDone();
+  chassis.tank(20, 70);
+  pros::delay(500);
+  chassis.waitUntilDone();
+  chassis.tank(-20, -20);
+  pros::delay(250);
+  chassis.waitUntilDone();
+  chassis.tank(0, 0);
   pros::delay(1000);
   m_claw.open();
 }
@@ -51,7 +74,6 @@ void Autonomous::AutoDrive() {
    case AUTON_1:
       auton_1();
       break;
-   }
    case AUTON_2:
       auton_2();
       break;
