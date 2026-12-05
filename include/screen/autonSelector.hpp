@@ -4,7 +4,7 @@
 #include <vector>
 #include <string>
 #include "pros/adi.hpp"
-#include "pros/serial.hpp"
+// #include "pros/serial.hpp" // conflicts with pros::v5::literals in PROS 4.2.3
 #include "pros/screen.hpp"
 #include "../robot/auton.hpp"
 
@@ -51,7 +51,7 @@ private:
     int buttonWidth = 140;
     int buttonHeight = 60;
     int spacing = 10;
-    uint32_t buttonColor = COLOR_LAVENDER;
-    uint32_t backgroundColor = COLOR_DARK_RED;
+    uint32_t buttonColor = pros::c::COLOR_LAVENDER;
+    uint32_t backgroundColor = pros::c::COLOR_DARK_RED;
     pros::text_format_e_t textSize = pros::E_TEXT_MEDIUM;
 };

@@ -1,23 +1,22 @@
 #include "main.h"
 #include "lemlib/api.hpp"
+#include "mvlib/api.hpp"
+#include "mvlib/Optional/lemlib.hpp"
 #include "../include/globals.hpp"
 #include "../include/robot/auton.hpp"
 #include "../include/screen/autonSelector.hpp"
 #include "../include/robot/drivetrain.hpp"
-#include "../include/robot/match_load.hpp"
-#include "../include/robot/wing.hpp"
-#include "../include/robot/intake.hpp"
 #include "../include/robot/colorSorter.hpp"
 #include "../include/robot/elevator.hpp"
 #include "../include/robot/claw.hpp"
+
+#define MVLIB_USE_SIMPLES
+
 
 // Robot Instances
 AutonSelector autonSelector(5);
 Autonomous auton;
 Drivetrain drive;
-Match_load match_ldr;
-Wing wing_descore;
-Intake intake;
 Elevator m_elevator;
 Claw m_claw;
 //ColorSorter colorSorter(intake);
@@ -29,22 +28,31 @@ Claw m_claw;
  * to keep execution time for this mode under a few seconds.
  */
 void initialize() {
-    pros::lcd::initialize();          // first, before anything prints
-    chassis.calibrate();
+	chassis.calibrate();
     chassis.setPose(0, 0, 0);
-    leftMotors.set_brake_modes(BRAKE);
-    rightMotors.set_brake_modes(BRAKE);
+    leftMotors.set_brake_mode_all(BRAKE);
+	rightMotors.set_brake_mode_all(BRAKE);
 
+	auto& logger = mvlib::Logger::getInstance();
+	logger.setBuildDate(__DATE__);
+	mvlib::setOdom(&chassis);
+	logger.setRobot({
+		.leftDrivetrain = &leftMotors,
+		.rightDrivetrain = &rightMotors
+	});
+	logger.watch("Elevator Height", LogLevel::INFO, WatchMode::onChange, 250_mvMs,[&]() { return m_elevator.get_elevator_height(); });
+	logger.start();
+
+    pros::lcd::initialize();          // first, before anything prints
     static pros::Task screenTask([]() {
 		while (true) {
 			lemlib::Pose pose = chassis.getPose();
-			double elevPos = m_elevator.get_elevator_position();
 
 			pros::lcd::print(0, "X: %.2f", pose.x);
 			pros::lcd::print(1, "Y: %.2f", pose.y);
 			pros::lcd::print(2, "Theta: %.2f", pose.theta);
-			pros::lcd::print(3, "Elev: %.1f deg", elevPos);
-			pros::lcd::print(4, "Elev height: %.1f", elevPos / elevator_config::height_conversion_factor);
+			pros::lcd::print(3, "Elev: %.1f deg", m_elevator.get_elevator_position());
+			pros::lcd::print(4, "Elev height: %.1f", m_elevator.get_elevator_height());
 			pros::lcd::print(5, "claw: %d R1:%d R2:%d",
                  (int)clawMotor.get_position(),
                  controller.get_digital(DIGITAL_R1),
@@ -110,14 +118,11 @@ void opcontrol() {
 	// pros::lcd::initialize();
 	// loop forever
 	while (true) {
-		drive.run(0);   // the argument is ignored; it uses Drivetrain::driveMode
-		// intake.holdControl(controller.get_digital(DIGITAL_L1),
-		//                    controller.get_digital(DIGITAL_L2));
+		drive.run(0);
+		
 		m_elevator.elevator_control(controller.get_digital(DIGITAL_UP),
 									controller.get_digital(DIGITAL_DOWN));
 		m_claw.claw_control(controller.get_digital(DIGITAL_R1), controller.get_digital(DIGITAL_R2));
-		// match_ldr.run(DIGITAL_A);
-		// wing_descore.run(DIGITAL_B);
 		pros::delay(20);
 	}
 }
