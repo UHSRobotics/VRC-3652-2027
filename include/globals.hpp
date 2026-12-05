@@ -4,16 +4,23 @@
 #include "lemlib/api.hpp"
 
 // Elevator Variables
+// ELEVATOR CONFIGURATION
 namespace elevator_config {
-    constexpr double margin_of_error = 0.25;
-    constexpr double height_conversion_factor = 33;
-    constexpr double elevator_rotation_max_setpoint_HARD_LIMIT = 1600;
-    constexpr double elevator_rotation_max_setpoint = 1400;
-    constexpr double elevator_rotation_min_setpoint = 0; 
-    constexpr float maximum_height = elevator_rotation_max_setpoint * height_conversion_factor;
-    constexpr float minimum_height = elevator_rotation_min_setpoint * height_conversion_factor;
+    constexpr int rotation_sensor_port = 0; // TODO: SET TO ACTUAL
+    constexpr double elevator_rotation_max_setpoint = 53.0; //TODO: SET TO ACTUAL
+    constexpr double elevator_rotation_min_setpoint = -5.0; //TODO: SET TO ACTUAL
+    constexpr double height_conversion_factor = 28.8; //TODO: SET TO ACTUAL
+    constexpr double maximum_height = elevator_rotation_max_setpoint * height_conversion_factor;
+    constexpr double minimum_height = elevator_rotation_min_setpoint * height_conversion_factor;
+    constexpr double margin_of_error = 0.25; //TODO: SET MARGIN OF ERROR
 }
 
+// ELEVATOR SENSOR
+namespace elevator_devices {
+    extern pros::Rotation rotation_sensor;
+}
+extern pros::adi::Pneumatics piston1_claw;
+extern pros::adi::Pneumatics piston2_claw;
 // GEARSET
 #define RED   pros::MotorGearset::red
 #define GREEN pros::MotorGearset::green
@@ -24,8 +31,8 @@ namespace elevator_config {
 #define BRAKE pros::E_MOTOR_BRAKE_BRAKE
 #define HOLD pros::E_MOTOR_BRAKE_HOLD
 
-#define ELEVATOR_RIGHT 20 //TODO: SET TO PORT!!!!
-#define ELEVATOR_LEFT -11 //TODO: SET TO PORT!!!!
+#define ELEVATOR_RIGHT -8 //TODO: SET TO PORT!!!!
+#define ELEVATOR_LEFT 9 //TODO: SET TO PORT!!!!
 // WHEEL SIZES
 #define SIZE_2 2
 #define SIZE_275 2.75
@@ -49,7 +56,7 @@ namespace elevator_config {
 // #define HORIZONTAL_DISPLACEMENT 0.00
 
 // SUBSYSTEMS
-#define INTAKE_MOTOR1_PORT 0 //TODO: SET PORT!!!!
+#define INTAKE_MOTOR_PORT 0 //TODO: SET PORT!!!!
 
 extern bool isIntakeActive;
 
@@ -64,7 +71,6 @@ extern bool isIntakeActive;
 #define DESCORE 'A'
 
 // TOGGLE VARIABLES
-extern int intake_state;
 extern bool trapdoorb_state;
 extern bool trapdoorm_state;
 extern bool loader_state;

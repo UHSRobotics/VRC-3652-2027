@@ -7,9 +7,14 @@ bool trapdoorb_state = false;
 bool trapdoorm_state = false;
 bool loader_state = false;
 bool descore_state = false;
-bool switch_elevator_up = false;
 
-
+//PISTON Claw
+pros::adi::Pneumatics piston1_claw('A', false);
+pros::adi::Pneumatics piston2_claw('B', false);
+namespace elevator_devices {
+    extern pros::Rotation rotation_sensor(elevator_config::rotation_sensor_port);
+}
+// bool switch_elevator_up = false;
 // !TODO MOTOR GROUP GOES HERE
 // pros::Motor_Group leftMotors({leftFrontMotor, leftMiddleMotor, leftBackMotor});
 // pros::Motor_Group rightMotors({rightFrontMotor, rightMiddleMotor, rightBackMotor});
@@ -22,7 +27,7 @@ pros::MotorGroup rightMotors({RIGHT_FRONT_MOTOR_PORT, RIGHT_BACK_MOTOR_PORT}, BL
 // pros::Motor_Group rightMotors({rightMotor});
 pros::MotorGroup elevator({ELEVATOR_RIGHT, ELEVATOR_LEFT}, BLUE);
 // SUBSYSTEMS
-pros::Motor intakeMotor(INTAKE_MOTOR1_PORT, BLUE);
+pros::Motor intakeMotor(INTAKE_MOTOR_PORT, BLUE);
 
 pros::Motor clawMotor(CLAW_PORT, GREEN);
 // TODO CLAW MOTOR GOES HERE

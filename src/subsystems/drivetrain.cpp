@@ -25,8 +25,6 @@ void Drivetrain::curvatureDrive() {
   int right = controller.get_analog(ANALOG_RIGHT_X) * RIGHT_ADJUST;
 
   chassis.curvature(thrustHandler(left), thrustHandler(right));
-
-  pros::delay(DEFAULT_DELAY_LENGTH);
 }
 
 void Drivetrain::arcadeDrive() {
@@ -35,8 +33,6 @@ void Drivetrain::arcadeDrive() {
   int right = controller.get_analog(ANALOG_RIGHT_X) * RIGHT_ADJUST;
 
   chassis.arcade(thrustHandler(left), thrustHandler(right), false, 0.6);
-
-  pros::delay(DEFAULT_DELAY_LENGTH);
 }
 
 // Run the drivetrain depending on the control mode

@@ -7,6 +7,7 @@ Elevator::Elevator() {
     elevator.set_brake_mode_all(pros::E_MOTOR_BRAKE_HOLD);
     elevator.tare_position_all();
     dir = 0.0;
+    elevator_devices::rotation_sensor.reset_position();
 
     pros::Task elevatorTask([this]() {
         while (true) {
@@ -36,9 +37,8 @@ void Elevator::elevator_control(bool UP, bool DOWN) {
         set_setpoint(setpoint.load() - 0.75); // Load the current setpoint, decrement by 1, and store it back atomically
     }
 }
-
-double Elevator::get_elevator_position(){
-    return elevator.get_position(0);
+double Elevator::get_elevator_position() {
+    return elevator_devices::rotation_sensor.get_position() / 100.0;
 }
 
 double Elevator::get_elevator_height(){
