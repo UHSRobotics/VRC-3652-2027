@@ -1,3 +1,4 @@
+#include "mvlib/api.hpp"
 #include "../../include/robot/auton.hpp"
 #include "../../include/globals.hpp"
 
@@ -25,5 +26,5 @@ void Autonomous::AutonSwitcher(int autonNum) {
     Autonomous::auton = AUTON_1;
     break;
   }
-  printf("Current auton: %s\n", Autonomous::autonName.c_str());
+  mvlib::Logger::getInstance().info("Current auton: %s", Autonomous::autonName.c_str());
 }

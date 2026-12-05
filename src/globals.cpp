@@ -50,7 +50,7 @@ lemlib::OdomSensors odomSensors(nullptr,
                             nullptr,
                             nullptr,
                             nullptr,
-                            &inertial);
+                            nullptr);
 
 lemlib::ControllerSettings lateralPID( 5,   // 7: kP — proportional gain //TODO
                                         0,    // 0: kI — integral gain  //TODO

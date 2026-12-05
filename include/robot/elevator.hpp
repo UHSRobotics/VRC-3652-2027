@@ -13,4 +13,5 @@ class Elevator {
     void elevator_movement();
     std::atomic<double> setpoint;
     double speed;
+    int dir;
 };

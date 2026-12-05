@@ -10,8 +10,6 @@
 #include "../include/robot/elevator.hpp"
 #include "../include/robot/claw.hpp"
 
-#define MVLIB_USE_SIMPLES
-
 
 // Robot Instances
 AutonSelector autonSelector(5);

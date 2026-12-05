@@ -6,6 +6,7 @@ Elevator::Elevator() {
     speed = 0.0;
     elevator.set_brake_mode_all(pros::E_MOTOR_BRAKE_HOLD);
     elevator.tare_position_all();
+    dir = 0.0;
 
     pros::Task elevatorTask([this]() {
         while (true) {
@@ -22,9 +23,17 @@ void Elevator::set_setpoint(double new_setpoint) {
 
 void Elevator::elevator_control(bool UP, bool DOWN) {
     if (UP) {
-        set_setpoint(setpoint.load() + 1.0); // Load the current setpoint, increment by 1, and store it back atomically
+        if(dir == -1){
+            set_setpoint(get_elevator_height());
+        }
+        dir = 1;
+        set_setpoint(setpoint.load() + 0.75); // Load the current setpoint, increment by 1, and store it back atomically
     } else if (DOWN) {
-        set_setpoint(setpoint.load() - 1.0); // Load the current setpoint, decrement by 1, and store it back atomically
+        if(dir == 1){
+            set_setpoint(get_elevator_height());
+        }
+        dir=-1;
+        set_setpoint(setpoint.load() - 0.75); // Load the current setpoint, decrement by 1, and store it back atomically
     }
 }
 
@@ -66,10 +75,10 @@ void Elevator::elevator_movement(){
     }
 
     //kP for initial power, so the elevator moves faster when further away from the target, and slower when closer to the target
-    double kP = 15.0; //TODO: tune kP for optimal movement curve
+    double kP = 17.0;
 
     //minimum power to overcome gravity and friction, so the elevator doesn't stall when close to the target
-    double min_power = 20.0; //TODO: tune min_power for necessary power to overcome gravity and friction
+    double min_power = 10.0;
 
     //tells elevator to move with factor of `speed` based on direction
     double calculated_speed = (std::abs(error) * kP);

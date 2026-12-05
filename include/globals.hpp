@@ -5,7 +5,7 @@
 
 // Elevator Variables
 namespace elevator_config {
-    constexpr double margin_of_error = 0.02;
+    constexpr double margin_of_error = 0.25;
     constexpr double height_conversion_factor = 33;
     constexpr double elevator_rotation_max_setpoint_HARD_LIMIT = 1600;
     constexpr double elevator_rotation_max_setpoint = 1400;
