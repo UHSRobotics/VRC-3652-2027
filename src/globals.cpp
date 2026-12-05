@@ -9,30 +9,18 @@ bool loader_state = false;
 bool descore_state = false;
 bool switch_elevator_up = false;
 
-//max: 1600
-//min: 0
-
-// CHASSIS
-pros::Motor leftFrontMotor(LEFT_FRONT_MOTOR_PORT, BLUE);
-// pros::Motor leftMiddleMotor(LEFT_MIDDLE_MOTOR_PORT, BLUE);
-pros::Motor leftBackMotor(LEFT_BACK_MOTOR_PORT, BLUE);
-pros::Motor rightFrontMotor(RIGHT_FRONT_MOTOR_PORT, BLUE);
-// pros::Motor rightMiddleMotor(RIGHT_MIDDLE_MOTOR_PORT, BLUE);
-pros::Motor rightBackMotor(RIGHT_BACK_MOTOR_PORT, BLUE);
 
 // !TODO MOTOR GROUP GOES HERE
 // pros::Motor_Group leftMotors({leftFrontMotor, leftMiddleMotor, leftBackMotor});
 // pros::Motor_Group rightMotors({rightFrontMotor, rightMiddleMotor, rightBackMotor});
-pros::Motor_Group leftMotors({leftFrontMotor, leftBackMotor});
-pros::Motor_Group rightMotors({rightFrontMotor, rightBackMotor});
+pros::MotorGroup leftMotors({LEFT_FRONT_MOTOR_PORT, LEFT_BACK_MOTOR_PORT}, BLUE);
+pros::MotorGroup rightMotors({RIGHT_FRONT_MOTOR_PORT, RIGHT_BACK_MOTOR_PORT}, BLUE);
 // pros::Motor leftMotor(LEFT_MOTOR_PORT, BLUE);
 // pros::Motor rightMotor(RIGHT_MOTOR_PORT, BLUE);
 // pros::Motor cascade_motor(CASCADE_MOTOR, BLUE);
 // pros::Motor_Group leftMotors({leftMotor});
 // pros::Motor_Group rightMotors({rightMotor});
-pros::Motor elevator_right(ELEVATOR_RIGHT, BLUE);
-pros::Motor elevator_left(ELEVATOR_LEFT, BLUE);
-pros::Motor_Group elevator({elevator_right, elevator_left});
+pros::MotorGroup elevator({ELEVATOR_RIGHT, ELEVATOR_LEFT}, BLUE);
 // SUBSYSTEMS
 pros::Motor intakeMotor(INTAKE_MOTOR1_PORT, BLUE);
 
@@ -41,14 +29,7 @@ pros::Motor clawMotor(CLAW_PORT, GREEN);
 // SENSORS
 //pros::Optical optical(VERTICAL_ROTATION);
 pros::Imu inertial(INERTIAL);
-pros::Rotation verticalRotation(VERTICAL_ROTATION, true);
 // pros::Rotation horizontalRotation(HORIZONTAL_ROTATION);
-
-// PNEUMATICS
-pros::ADIDigitalOut trapdoor_b(TRAPDOOR_B);
-pros::ADIDigitalOut trapdoor_m(TRAPDOOR_M);
-pros::ADIDigitalOut match_loader(MATCH_LOADER);
-pros::ADIDigitalOut descore(DESCORE);
 
 // CONTROLLER
 pros::Controller controller(CONTROLLER);

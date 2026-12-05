@@ -4,8 +4,8 @@
 Elevator::Elevator() {
     setpoint = 0.0;
     speed = 0.0;
-    elevator.set_brake_modes(pros::E_MOTOR_BRAKE_HOLD);
-    elevator.tare_position();
+    elevator.set_brake_mode_all(pros::E_MOTOR_BRAKE_HOLD);
+    elevator.tare_position_all();
 
     pros::Task elevatorTask([this]() {
         while (true) {
@@ -29,7 +29,7 @@ void Elevator::elevator_control(bool UP, bool DOWN) {
 }
 
 double Elevator::get_elevator_position(){
-    return elevator_right.get_position();
+    return elevator.get_position(0);
 }
 
 double Elevator::get_elevator_height(){

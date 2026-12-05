@@ -1,5 +1,5 @@
 #include "pros/adi.hpp"
-#include "pros/serial.hpp"
+// #include "pros/serial.hpp" // conflicts with pros::v5::literals in PROS 4.2.3
 #include "pros/screen.hpp"
 #include "pros/rtos.hpp"
 #include "../../include/screen/autonSelector.hpp"
@@ -86,28 +86,28 @@ void AutonSelector::drawConfirmationPrompt()
 {
   pros::screen::set_pen(backgroundColor);
   pros::screen::fill_rect(0, 0, 480, 272);
-  pros::screen::set_pen(COLOR_WHITE); // White text
+  pros::screen::set_pen(pros::c::COLOR_WHITE); // White text
 
   pros::screen::print(textSize, 10, 10, "Selected: %s", routes[selectedRoute].first.c_str());
   pros::screen::print(textSize, 10, 50, "Press to confirm");
 
   // Draw 'Run' button
-  pros::screen::set_pen(COLOR_GREEN); // Green
+  pros::screen::set_pen(pros::c::COLOR_GREEN); // Green
   pros::screen::fill_rect(10, 130, 230, 220);
-  pros::screen::set_pen(COLOR_WHITE); // Black text
+  pros::screen::set_pen(pros::c::COLOR_WHITE); // Black text
   pros::screen::print(pros::E_TEXT_LARGE, 80, 160, "Run");
 
   // Draw 'Cancel' button
-  pros::screen::set_pen(COLOR_RED); // Red
+  pros::screen::set_pen(pros::c::COLOR_RED); // Red
   pros::screen::fill_rect(250, 130, 470, 220);
-  pros::screen::set_pen(COLOR_WHITE); // White text
+  pros::screen::set_pen(pros::c::COLOR_WHITE); // White text
   pros::screen::print(pros::E_TEXT_LARGE, 300, 160, "Cancel");
 }
 
 void AutonSelector::finalScreen() {
   pros::screen::set_pen(backgroundColor);
   pros::screen::fill_rect(0, 0, 480, 272);
-  pros::screen::set_pen(COLOR_WHITE); // White text
+  pros::screen::set_pen(pros::c::COLOR_WHITE); // White text
   pros::screen::print(textSize, 10, 10, "Final Selection: %s", routes[selectedRoute].first.c_str());
 
 }

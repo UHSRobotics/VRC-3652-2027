@@ -13,10 +13,11 @@ namespace elevator_config {
     constexpr float maximum_height = elevator_rotation_max_setpoint * height_conversion_factor;
     constexpr float minimum_height = elevator_rotation_min_setpoint * height_conversion_factor;
 }
+
 // GEARSET
-#define RED pros::E_MOTOR_GEAR_RED
-#define GREEN pros::E_MOTOR_GEAR_GREEN
-#define BLUE pros::E_MOTOR_GEAR_BLUE
+#define RED   pros::MotorGearset::red
+#define GREEN pros::MotorGearset::green
+#define BLUE  pros::MotorGearset::blue
 
 // BREAK MODES
 #define COAST pros::E_MOTOR_BRAKE_COAST
@@ -95,34 +96,20 @@ extern double height_elevator;
 
 
 // CHASSIS DEVICES
-extern pros::Motor leftFrontMotor;
 // extern pros::Motor leftMiddleMotor;
-extern pros::Motor leftBackMotor;
-extern pros::Motor rightFrontMotor;
 // extern pros::Motor rightMiddleMotor;
-extern pros::Motor rightBackMotor;
 // extern pros::Motor leftMotor;
 // extern pros::Motor rightMotor;
-extern pros::Motor elevator_right;
-extern pros::Motor elevator_left;
-extern pros::Motor_Group elevator;
-extern pros::Motor_Group leftMotors;
-extern pros::Motor_Group rightMotors;
-extern pros::ADIAnalogIn sensor_elevator_up;
-extern pros::ADIAnalogIn sensor_elevator_down;
+extern pros::MotorGroup elevator;
+extern pros::MotorGroup leftMotors;
+extern pros::MotorGroup rightMotors;
+
 // SUBSYSTEMS DEVICES
 extern pros::Motor intakeMotor;
 // SENSOR DEVICES
 // extern pros::Optical optical;
 extern pros::Imu inertial;
-extern pros::Rotation verticalRotation;
 // extern pros::Rotation horizontalRotation;
-
-// PNEUMATIC DEVICES
-extern pros::ADIDigitalOut trapdoor_b;
-extern pros::ADIDigitalOut trapdoor_m;
-extern pros::ADIDigitalOut match_loader;
-extern pros::ADIDigitalOut descore;
 
 extern pros::Motor clawMotor;
 
