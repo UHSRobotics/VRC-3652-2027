@@ -13,9 +13,12 @@ extern Claw m_claw;
 
 void auton_1(){
   //sets initial pose
-  chassis.setPose(-1.171,-65.417, 0);
+  chassis.setPose(-1.171,-65.417, 180);
+  chassis.tank(-20, -20);
+  pros::delay(1000);
+  chassis.tank(0,0);
   //first toggle prep
-  chassis.moveToPose(-1.171,-40.417, 0, 1500);
+  chassis.moveToPose(-1.171,-40.417, 0, 1500, {.maxSpeed = 33});
   chassis.waitUntilDone();
   chassis.moveToPose(-1.171, -90, 0, 1750, {.forwards = false, .maxSpeed = 50});
   chassis.waitUntilDone();
@@ -27,10 +30,10 @@ void auton_1(){
   chassis.moveToPose( -20,-55.17, 80, 1250, {.maxSpeed= 75});
   chassis.waitUntilDone();
   chassis.tank(20, 70);
-  pros::delay(550);
+  pros::delay(575);
   chassis.waitUntilDone();
   chassis.tank(-20, -20);
-  pros::delay(125);
+  pros::delay(175);
   chassis.waitUntilDone();
   chassis.tank(0, 0);
   pros::delay(1500);
@@ -39,9 +42,12 @@ void auton_1(){
 
 void auton_2(){
   //sets initial pose
-  chassis.setPose(-1.171,-65.417, 0);
+  chassis.setPose(-1.171,-65.417, 180);
+  chassis.tank(-20, -20);
+  pros::delay(1000);
+  chassis.tank(0,0);
   //first toggle prep
-  chassis.moveToPose(-1.171,-40.417, 0, 1500);
+  chassis.moveToPose(-1.171,-40.417, 0, 1500, {.maxSpeed = 33});
   chassis.waitUntilDone();
   chassis.moveToPose(-1.171, -90, 0, 1750, {.forwards = false, .maxSpeed = 50});
   chassis.waitUntilDone();
@@ -62,10 +68,10 @@ void auton_2(){
   chassis.moveToPose( -20,-55.17, 80, 1250, {.maxSpeed= 75});
   chassis.waitUntilDone();
   chassis.tank(20, 70);
-  pros::delay(550);
+  pros::delay(575);
   chassis.waitUntilDone();
   chassis.tank(-20, -20);
-  pros::delay(125);
+  pros::delay(175);
   chassis.waitUntilDone();
   chassis.tank(0, 0);
   pros::delay(1500);
