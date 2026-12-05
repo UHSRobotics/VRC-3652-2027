@@ -1,4 +1,6 @@
 #include "main.h"
+#include <cmath>
+#include <cstdlib>
 #include "lemlib/api.hpp"
 #include "mvlib/api.hpp"
 #include "mvlib/Optional/lemlib.hpp"
@@ -41,10 +43,26 @@ void initialize() {
 	logger.watch("Elevator Height", LogLevel::INFO, WatchMode::onChange, 250_mvMs,[&]() { return m_elevator.get_elevator_height(); });
 	logger.start();
 
+	// DEBUG: MVLib silently drops non-finite poses. An unplugged drive motor makes LemLib's pose inf/NaN.
+	for (pros::MotorGroup* group : {&leftMotors, &rightMotors}) {
+		for (std::int8_t port : group->get_port_all()) {
+			if (!pros::Device(static_cast<std::uint8_t>(std::abs(port))).is_installed())
+				logger.warn("Drive motor on port %d is NOT connected - odom will be NaN", std::abs(port));
+		}
+	}
+	logger.info("Pose at start: x=%.2f y=%.2f th=%.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
+
     pros::lcd::initialize();          // first, before anything prints
     static pros::Task screenTask([]() {
 		while (true) {
 			lemlib::Pose pose = chassis.getPose();
+			static std::uint32_t lastPoseWarn = 0;
+			if ((!std::isfinite(pose.x) || !std::isfinite(pose.y) || !std::isfinite(pose.theta)) &&
+			    pros::millis() - lastPoseWarn > 2000) {
+				lastPoseWarn = pros::millis();
+				mvlib::Logger::getInstance().warn("LemLib pose is not finite (x=%.2f y=%.2f th=%.2f), MotionView drops it",
+				                                  pose.x, pose.y, pose.theta);
+			}
 
 			pros::lcd::print(0, "X: %.2f", pose.x);
 			pros::lcd::print(1, "Y: %.2f", pose.y);
@@ -118,9 +136,9 @@ void opcontrol() {
 	while (true) {
 		drive.run(0);
 		
-		m_elevator.elevator_control(controller.get_digital(DIGITAL_UP),
-									controller.get_digital(DIGITAL_DOWN));
-		m_claw.claw_control(controller.get_digital(DIGITAL_R1), controller.get_digital(DIGITAL_R2));
+		m_elevator.elevator_control(controller.get_digital(DIGITAL_R2),
+									controller.get_digital(DIGITAL_L2));
+		m_claw.claw_control(controller.get_digital(DIGITAL_R1), controller.get_digital(DIGITAL_L1));
 		pros::delay(20);
 	}
 }
