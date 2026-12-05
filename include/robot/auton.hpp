@@ -5,7 +5,7 @@
 
 class Autonomous {
   public:
-    enum ROUTINE { AUTON_1 = 1, AUTON_2 = 2};
+    enum ROUTINE { AUTON_1 = 1, AUTON_2 = 2, AUTON_3 = 3};
 
     /**
      * @brief Sets number of the autonomous program to use
