@@ -1,5 +1,7 @@
 #include "main.h"
 #include "lemlib/api.hpp"
+#include "mvlib/api.hpp"
+#include "mvlib/Optional/lemlib.hpp"
 #include "../include/globals.hpp"
 #include "../include/robot/auton.hpp"
 #include "../include/screen/autonSelector.hpp"
@@ -8,7 +10,8 @@
 #include "../include/robot/elevator.hpp"
 #include "../include/robot/claw.hpp"
 
-ASSET(auton_txt);
+#define MVLIB_USE_SIMPLES
+
 
 // Robot Instances
 AutonSelector autonSelector(5);
@@ -25,22 +28,31 @@ Claw m_claw;
  * to keep execution time for this mode under a few seconds.
  */
 void initialize() {
-    pros::lcd::initialize();          // first, before anything prints
-    chassis.calibrate();
+	chassis.calibrate();
     chassis.setPose(0, 0, 0);
     leftMotors.set_brake_mode_all(BRAKE);
 	rightMotors.set_brake_mode_all(BRAKE);
 
+	auto& logger = mvlib::Logger::getInstance();
+	logger.setBuildDate(__DATE__);
+	mvlib::setOdom(&chassis);
+	logger.setRobot({
+		.leftDrivetrain = &leftMotors,
+		.rightDrivetrain = &rightMotors
+	});
+	logger.watch("Elevator Height", LogLevel::INFO, WatchMode::onChange, 250_mvMs,[&]() { return m_elevator.get_elevator_height(); });
+	logger.start();
+
+    pros::lcd::initialize();          // first, before anything prints
     static pros::Task screenTask([]() {
 		while (true) {
 			lemlib::Pose pose = chassis.getPose();
-			double elevPos = m_elevator.get_elevator_position();
 
 			pros::lcd::print(0, "X: %.2f", pose.x);
 			pros::lcd::print(1, "Y: %.2f", pose.y);
 			pros::lcd::print(2, "Theta: %.2f", pose.theta);
-			pros::lcd::print(3, "Elev: %.1f deg", elevPos);
-			pros::lcd::print(4, "Elev height: %.1f", elevPos / elevator_config::height_conversion_factor);
+			pros::lcd::print(3, "Elev: %.1f deg", m_elevator.get_elevator_position());
+			pros::lcd::print(4, "Elev height: %.1f", m_elevator.get_elevator_height());
 			pros::lcd::print(5, "claw: %d R1:%d R2:%d",
                  (int)clawMotor.get_position(),
                  controller.get_digital(DIGITAL_R1),

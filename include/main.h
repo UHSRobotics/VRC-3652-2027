@@ -34,6 +34,8 @@
  */
 #define PROS_USE_LITERALS
 
+#define MVLIB_USE_SIMPLES
+
 #include "api.h"
 
 /**
