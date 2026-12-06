@@ -8,7 +8,6 @@
 #include "../include/robot/auton.hpp"
 #include "../include/screen/autonSelector.hpp"
 #include "../include/robot/drivetrain.hpp"
-#include "../include/robot/colorSorter.hpp"
 #include "../include/robot/elevator.hpp"
 #include "../include/robot/claw.hpp"
 

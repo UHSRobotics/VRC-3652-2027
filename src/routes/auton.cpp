@@ -31,15 +31,14 @@ void auton_1(){
   chassis.waitUntilDone();
   chassis.tank(20, 70);
   pros::delay(575);
-  chassis.waitUntilDone();
   chassis.tank(0, 0);
   pros::delay(20);
   chassis.tank(-20, -20);
   pros::delay(350);
-  chassis.waitUntilDone();
   chassis.tank(0, 0);
   pros::delay(1500);
   m_claw.open();
+  pros::delay(500);
 }
 
 void auton_2(){
@@ -71,15 +70,14 @@ void auton_2(){
   chassis.waitUntilDone();
   chassis.tank(20, 70);
   pros::delay(575);
-  chassis.waitUntilDone();
   chassis.tank(0, 0);
   pros::delay(20);
   chassis.tank(-20, -20);
   pros::delay(350);
-  chassis.waitUntilDone();
   chassis.tank(0, 0);
   pros::delay(1500);
   m_claw.open();
+  pros::delay(500);
 }
 
 void auton_3(){
