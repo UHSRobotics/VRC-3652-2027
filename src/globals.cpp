@@ -12,7 +12,7 @@ bool descore_state = false;
 pros::adi::Pneumatics piston1_claw('A', false);
 pros::adi::Pneumatics piston2_claw('B', false);
 namespace elevator_devices {
-    extern pros::Rotation rotation_sensor(elevator_config::rotation_sensor_port);
+    pros::Rotation rotation_sensor(elevator_config::rotation_sensor_port);
 }
 // bool switch_elevator_up = false;
 // !TODO MOTOR GROUP GOES HERE
