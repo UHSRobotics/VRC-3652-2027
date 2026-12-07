@@ -120,7 +120,9 @@ void opcontrol() {
 		
 		m_elevator.elevator_control(controller.get_digital(DIGITAL_UP),
 									controller.get_digital(DIGITAL_DOWN));
-		m_claw.claw_control(controller.get_digital(DIGITAL_R1), controller.get_digital(DIGITAL_R2));
+		if (controller.get_digital_new_press(DIGITAL_X)){
+			m_claw.toggle();
+		}
 		pros::delay(20);
 	}
 }
