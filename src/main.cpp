@@ -10,6 +10,7 @@
 #include "../include/robot/drivetrain.hpp"
 #include "../include/robot/elevator.hpp"
 #include "../include/robot/claw.hpp"
+#include "../include/robot/aivision.hpp"
 
 
 // Robot Instances
@@ -18,6 +19,7 @@ Autonomous auton;
 Drivetrain drive;
 Elevator m_elevator;
 Claw m_claw;
+AiVision m_aivision;
 //ColorSorter colorSorter(intake);
 
 /**
@@ -132,19 +134,10 @@ void autonomous() {
 void opcontrol() {
 	// pros::lcd::initialize();
 	// loop forever
-	ai_vision::aivision.reset();
-    ai_vision::aivision.enable_detection_types(pros::AivisionModeType::tags);
-    ai_vision::aivision.set_tag_family(pros::AivisionTagFamily::tag_16H5);
+	m_aivision.initialize_vision();
 	while (true) {
 		drive.run(0);
-		auto objects = ai_vision::aivision.get_all_objects();
-        for (auto &object : objects) {
-            if (pros::AIVision::is_type(object, pros::AivisionDetectType::tag)) {
-                printf("tag\n");
-                printf("id %d\n", object.id);
-                printf("%d %d %d %d %d %d %d %d\n", object.object.tag.x0, object.object.tag.y0, object.object.tag.x1, object.object.tag.y1, object.object.tag.x2, object.object.tag.y2, object.object.tag.x3, object.object.tag.y3);
-            }
-        }
+		m_aivision.april_tags_identification();
 		m_elevator.elevator_control(controller.get_digital(DIGITAL_UP),
 									controller.get_digital(DIGITAL_DOWN));
 		m_claw.claw_control(controller.get_digital(DIGITAL_R2), controller.get_digital(DIGITAL_R1));
