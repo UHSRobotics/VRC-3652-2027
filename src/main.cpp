@@ -19,6 +19,7 @@ Autonomous auton;
 Drivetrain drive;
 Elevator m_elevator;
 Claw m_claw;
+AiVision m_vision;
 //ColorSorter colorSorter(intake);
 
 /**
@@ -77,7 +78,6 @@ void initialize() {
 		}
 	});
 	logger.start();
-	april_tags_identification();
 }
 
 /**

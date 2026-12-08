@@ -6,11 +6,11 @@ AiVision::AiVision() {
     ai_vision::aivision.reset();
     ai_vision::aivision.enable_detection_types(pros::AivisionModeType::tags);
     ai_vision::aivision.set_tag_family(pros::AivisionTagFamily::tag_16H5);
+    april_tags_identification();
 }
 
-void april_tags_identification() {
+void AiVision::april_tags_identification() {
     static pros::Task task([] {
-        AiVision m_aivision; 
         auto& logger = mvlib::Logger::getInstance();
         while (true) {
             auto objects = ai_vision::aivision.get_all_objects();

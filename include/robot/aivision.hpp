@@ -2,5 +2,5 @@
 class AiVision {
     public:
         AiVision();
+        void april_tags_identification();
 };
-void april_tags_identification();
