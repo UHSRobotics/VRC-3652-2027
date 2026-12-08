@@ -19,7 +19,6 @@ Autonomous auton;
 Drivetrain drive;
 Elevator m_elevator;
 Claw m_claw;
-AiVision m_aivision;
 //ColorSorter colorSorter(intake);
 
 /**
@@ -77,6 +76,8 @@ void initialize() {
 			pros::delay(50);
 		}
 	});
+	logger.start();
+	april_tags_identification();
 }
 
 /**
@@ -134,10 +135,8 @@ void autonomous() {
 void opcontrol() {
 	// pros::lcd::initialize();
 	// loop forever
-	m_aivision.initialize_vision();
 	while (true) {
 		drive.run(0);
-		m_aivision.april_tags_identification();
 		m_elevator.elevator_control(controller.get_digital(DIGITAL_UP),
 									controller.get_digital(DIGITAL_DOWN));
 		m_claw.claw_control(controller.get_digital(DIGITAL_R2), controller.get_digital(DIGITAL_R1));

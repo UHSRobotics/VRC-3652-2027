@@ -14,7 +14,8 @@ namespace elevator_config {
     constexpr float minimum_height = elevator_rotation_min_setpoint * height_conversion_factor;
 }
 
-namespace ai_vision{
+namespace ai_vision {
+    constexpr std::uint8_t aivision_port = 2;
     extern pros::AIVision aivision;
 }
 
