@@ -77,7 +77,6 @@ void initialize() {
 			pros::delay(50);
 		}
 	});
-	logger.start();
 }
 
 /**
@@ -135,8 +134,18 @@ void autonomous() {
 void opcontrol() {
 	// pros::lcd::initialize();
 	// loop forever
+	m_vision.release_alignment();
 	while (true) {
-		drive.run(0);
+		if (controller.get_digital(DIGITAL_A)) 
+		{
+			//vision control steering and stoping within the distance of scoring
+            m_vision.scoring_drive(controller.get_analog(ANALOG_LEFT_Y));
+        } else 
+		{
+            //release A = release stop latch and you can drive normally
+            m_vision.release_alignment();
+            drive.run(0);
+        }
 		m_elevator.elevator_control(controller.get_digital(DIGITAL_UP),
 									controller.get_digital(DIGITAL_DOWN));
 		m_claw.claw_control(controller.get_digital(DIGITAL_R2), controller.get_digital(DIGITAL_R1));

@@ -15,7 +15,7 @@ namespace elevator_config {
 }
 
 namespace ai_vision {
-    constexpr std::uint8_t aivision_port = 2;
+    constexpr std::uint8_t aivision_port = 2; //SET THE PORT!!
     extern pros::AIVision aivision;
 }
 
