@@ -8,6 +8,7 @@
 #include "../include/robot/drivetrain.hpp"
 #include "../include/robot/colorSorter.hpp"
 #include "../include/robot/elevator.hpp"
+#include "../include/robot/intake.hpp"
 #include "../include/robot/claw.hpp"
 
 
@@ -17,6 +18,7 @@ Autonomous auton;
 Drivetrain drive;
 Elevator m_elevator;
 Claw m_claw;
+Intake m_intake;
 //ColorSorter colorSorter(intake);
 
 /**
@@ -117,6 +119,9 @@ void opcontrol() {
 	// loop forever
 	while (true) {
 		drive.run(0);
+
+		// TODO: buttons for intake
+		m_intake.holdControl(controller.get_digital(DIGITAL_L1), controller.get_digital(DIGITAL_L2));
 		
 		m_elevator.elevator_control(controller.get_digital(DIGITAL_UP),
 									controller.get_digital(DIGITAL_DOWN));
