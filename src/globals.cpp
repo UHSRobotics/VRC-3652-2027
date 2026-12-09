@@ -2,7 +2,6 @@
 
 // Global Variables
 int intake_state = 0;
-bool isIntakeActive = false;
 bool trapdoorb_state = false;
 bool trapdoorm_state = false;
 bool loader_state = false;

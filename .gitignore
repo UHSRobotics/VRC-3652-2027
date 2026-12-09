@@ -15,6 +15,7 @@ temp.log
 temp.errors
 *.ini
 .d/
+build/
 
 # macos
 .DS_Store
