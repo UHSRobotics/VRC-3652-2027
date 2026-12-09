@@ -120,8 +120,7 @@ void opcontrol() {
 	while (true) {
 		drive.run(0);
 
-		// TODO: buttons for intake
-		m_intake.holdControl(controller.get_digital(DIGITAL_L1), controller.get_digital(DIGITAL_L2));
+		m_intake.holdControl(controller.get_digital(DIGITAL_L1));
 		
 		m_elevator.elevator_control(controller.get_digital(DIGITAL_UP),
 									controller.get_digital(DIGITAL_DOWN));
