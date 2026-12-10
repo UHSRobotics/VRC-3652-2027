@@ -20,7 +20,8 @@ pros::MotorGroup rightMotors({RIGHT_FRONT_MOTOR_PORT, RIGHT_BACK_MOTOR_PORT}, BL
 // pros::Motor cascade_motor(CASCADE_MOTOR, BLUE);
 // pros::Motor_Group leftMotors({leftMotor});
 // pros::Motor_Group rightMotors({rightMotor});
-pros::MotorGroup elevator({ELEVATOR_RIGHT, ELEVATOR_LEFT}, BLUE);
+pros::Motor elevator_left(ELEVATOR_LEFT, BLUE);
+pros::Motor elevator_right(ELEVATOR_RIGHT, BLUE);
 // SUBSYSTEMS
 pros::Motor intakeMotor(INTAKE_MOTOR1_PORT, BLUE);
 

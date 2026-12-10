@@ -12,6 +12,7 @@ namespace elevator_config {
     constexpr double elevator_rotation_min_setpoint = 0; 
     constexpr float maximum_height = elevator_rotation_max_setpoint * height_conversion_factor;
     constexpr float minimum_height = elevator_rotation_min_setpoint * height_conversion_factor;
+    constexpr double boost_factor = 1.6;
 }
 
 // GEARSET
@@ -100,7 +101,8 @@ extern double height_elevator;
 // extern pros::Motor rightMiddleMotor;
 // extern pros::Motor leftMotor;
 // extern pros::Motor rightMotor;
-extern pros::MotorGroup elevator;
+extern pros::Motor elevator_left;
+extern pros::Motor elevator_right;
 extern pros::MotorGroup leftMotors;
 extern pros::MotorGroup rightMotors;
 

@@ -4,8 +4,10 @@
 Elevator::Elevator() {
     setpoint = 0.0;
     speed = 0.0;
-    elevator.set_brake_mode_all(pros::E_MOTOR_BRAKE_HOLD);
-    elevator.tare_position_all();
+    elevator_left.set_brake_mode(HOLD);
+    elevator_right.set_brake_mode(HOLD);
+    elevator_left.tare_position_all();
+    elevator_right.tare_position_all();
     dir = 0.0;
 
     pros::Task elevatorTask([this]() {
@@ -38,7 +40,7 @@ void Elevator::elevator_control(bool UP, bool DOWN) {
 }
 
 double Elevator::get_elevator_position(){
-    return elevator.get_position(0);
+    return elevator_right.get_position(0);
 }
 
 double Elevator::get_elevator_height(){
@@ -46,7 +48,8 @@ double Elevator::get_elevator_height(){
 }
 
 void Elevator::set_voltage(double voltage){
-    elevator.move_voltage(voltage*1000);
+    elevator_left.move_voltage(voltage*1000);
+    elevator_right.move_voltage(voltage*1000);
 }
 
 void Elevator::elevator_movement(){
@@ -70,7 +73,8 @@ void Elevator::elevator_movement(){
 
     //sees if elevator is within margin of error of target, if so, brake and return
     if (std::abs(error) < elevator_config::margin_of_error) {
-        elevator.brake();
+        elevator_left.brake();
+        elevator_right.brake();
         return;
     }
 
@@ -90,6 +94,9 @@ void Elevator::elevator_movement(){
     //set speed based on direction of error
     speed = (error < 0) ? -calculated_speed : calculated_speed;
 
+    
+
     //moves elevator based on speed
-    elevator.move(speed);
+    elevator_right.move(speed*elevator_config::boost_factor);
+    elevator_left.move(speed);
 }
