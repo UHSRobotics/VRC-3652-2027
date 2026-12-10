@@ -1,7 +1,5 @@
 #pragma once
 
-#include "pros/misc.hpp"
-
 class Intake {
 public:
     Intake();

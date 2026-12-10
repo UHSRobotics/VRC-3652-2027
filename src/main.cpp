@@ -10,6 +10,7 @@
 #include "../include/robot/drivetrain.hpp"
 #include "../include/robot/elevator.hpp"
 #include "../include/robot/claw.hpp"
+#include "../include/robot/intake.hpp"
 
 
 // Robot Instances
@@ -18,6 +19,7 @@ Autonomous auton;
 Drivetrain drive;
 Elevator m_elevator;
 Claw m_claw;
+Intake m_intake;
 //ColorSorter colorSorter(intake);
 
 /**
@@ -138,6 +140,8 @@ void opcontrol() {
 		m_elevator.elevator_control(controller.get_digital(DIGITAL_UP),
 									controller.get_digital(DIGITAL_DOWN));
 		m_claw.claw_control(controller.get_digital(DIGITAL_R2), controller.get_digital(DIGITAL_R1));
+		m_intake.holdControl(controller.get_digital(DIGITAL_L1),
+							 controller.get_digital(DIGITAL_L2));
 		pros::delay(20);
 	}
 }
