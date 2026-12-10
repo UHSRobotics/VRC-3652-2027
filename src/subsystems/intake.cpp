@@ -3,12 +3,9 @@
     
 Intake::Intake() {
 }
-void Intake::moveForward(int velocity) {
-    intakeMotor.move_velocity(velocity);
-}
 void Intake::holdControl(bool in) {
     if (in) {
-        moveForward(100);
+        intakeMotor.move_velocity(100);
     } else {
         stop();
     }
