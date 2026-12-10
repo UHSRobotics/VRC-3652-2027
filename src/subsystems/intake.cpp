@@ -11,5 +11,5 @@ void Intake::holdControl(bool in) {
     }
 }
 void Intake::stop() {
-    intakeMotor.move_velocity(0);
+    intakeMotor.brake();
 }
