@@ -69,9 +69,6 @@ extern pros::adi::Pneumatics piston2_claw;
 #define DESCORE 'A'
 
 // TOGGLE VARIABLES
-extern bool trapdoorb_state;
-extern bool trapdoorm_state;
-extern bool loader_state;
 extern bool descore_state;
 extern bool switch_elevator_up;
 
