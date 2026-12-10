@@ -6,7 +6,6 @@
 #include "../include/robot/auton.hpp"
 #include "../include/screen/autonSelector.hpp"
 #include "../include/robot/drivetrain.hpp"
-#include "../include/robot/colorSorter.hpp"
 #include "../include/robot/elevator.hpp"
 #include "../include/robot/intake.hpp"
 #include "../include/robot/claw.hpp"
@@ -19,7 +18,6 @@ Drivetrain drive;
 Elevator m_elevator;
 Claw m_claw;
 Intake m_intake;
-//ColorSorter colorSorter(intake);
 
 /**
  * Runs initialization code. This occurs as soon as the program is started.
