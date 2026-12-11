@@ -138,16 +138,21 @@ void opcontrol() {
 	while (true) {
 		if (controller.get_digital(DIGITAL_A)) 
 		{
-			//vision control steering and stoping within the distance of scoring
-            m_vision.scoring_drive(controller.get_analog(ANALOG_LEFT_Y));
-        } else 
+			//vision control steering and stoping within the distance of scoring, now automatic
+            m_vision.scoring_drive(m_elevator.get_elevator_position());
+			m_elevator.elevator_control(m_vision.raise_elevator, false);
+			if (!m_vision.raise_elevator)
+			{
+				elevator.brake();
+			}
+        } 
+		else 
 		{
             //release A = release stop latch and you can drive normally
             m_vision.release_alignment();
             drive.run(0);
+			m_elevator.elevator_control(controller.get_digital(DIGITAL_UP), controller.get_digital(DIGITAL_DOWN));
         }
-		m_elevator.elevator_control(controller.get_digital(DIGITAL_UP),
-									controller.get_digital(DIGITAL_DOWN));
 		m_claw.claw_control(controller.get_digital(DIGITAL_R2), controller.get_digital(DIGITAL_R1));
 		pros::delay(20);
 	}

@@ -3,33 +3,25 @@
 #include <algorithm>
 #include <cmath>
 #include "mvlib/api.hpp"
-namespace {
-    constexpr double CAMERA_CENTER_X = 160.0;
-    constexpr double TURN_KP = 0.30; //for steering toward the tag; different from angular KP. TODO: Tune it
-    constexpr double TURN_TOLERANCE = 6.0; //TODO: Set the tolerance
-    constexpr double MIN_TURN = 8.0; //TODO: TUNE
-    constexpr double MAX_TURN = 35.0; //TODO: TUNE
-    constexpr int MAX_FORWARD = 40; //TODO: Choose a controlled speed to move when close to goal
-    constexpr int TURN_DIRECTION = 1;
+
+AiVision::AiVision() {
+    ai_vision::aivision.set_tag_family(pros::AivisionTagFamily::tag_16H5);
+    ai_vision::aivision.enable_detection_types(pros::AivisionModeType::tags);
 }
 
 void AiVision::stop_drive() {
-    leftMotors.move(0);
-    rightMotors.move(0);
+    leftMotors.brake();
+    rightMotors.brake();
 }
 
 bool AiVision::read_tag(double& center_x, double& width) {
-    if (!configured) {
-        const auto family_result = ai_vision::aivision.set_tag_family(pros::AivisionTagFamily::tag_16H5);
-        const auto detection_result = ai_vision::aivision.enable_detection_types(pros::AivisionModeType::tags);
-        configured = family_result == 1 && detection_result == 1;
-        if (!configured) {
-            return false;
-        }
-    }
     const auto objects = ai_vision::aivision.get_all_objects();
     for (const auto& object : objects) {
         if (!pros::AIVision::is_type(object, pros::AivisionDetectType::tag)) {
+            continue;
+        }
+        // keep sleected ID instead of it detecting another one and replacing that id
+        if (selected_tag_id >= 0 && object.id != selected_tag_id) {
             continue;
         }
         const auto& tag = object.object.tag;
@@ -44,6 +36,7 @@ bool AiVision::read_tag(double& center_x, double& width) {
         if (width < 5.0 || left <= 0.0 || right >= 319.0) {
             continue;
         }
+        selected_tag_id = object.id;
         /*
         logs the detected AprilTag ID, horizontal centre in pixels (160 = centred),
         current tag width in pixels (larger generally means closer), and the
@@ -56,58 +49,131 @@ bool AiVision::read_tag(double& center_x, double& width) {
 }
 
 void AiVision::release_alignment() {
-    stopped_at_goal = false;
+    raise_elevator = false;
+    selected_tag_id = -1;
+    phase = "waiting";
+    approach_started = 0;
 }
 
-void AiVision::scoring_drive(int forward) {
-    if (stopped_at_goal) {
+void AiVision::abort_alignment() {
+    raise_elevator = false;
+    phase = "stopped";
+    stop_drive();
+}
+
+void AiVision::scoring_drive(double elevator_position) {
+    raise_elevator = false;
+    if (phase == "stopped") 
+    {
         stop_drive();
         return;
     }
     double center_x = 0.0;
     double width = 0.0;
-    //make sure a tag is detectable at the beginning; can delete later
-    if (!read_tag(center_x, width)) {
-        stop_drive(); //when we're holding A, it will stop because node april tags can be detected. Release A to drive normally
+
+    //usable tag is required throughout automatic motion, not just at the beginning.
+    if (!read_tag(center_x, width)) 
+    {
+        if (phase == "waiting") 
+        {
+            stop_drive();
+        } 
+        else 
+        {
+            abort_alignment();
+        }
         return;
     }
-    //this means the bot is close enough to bot; release A to have normal driving again
-    if (width >= scoring_width) {
-        stopped_at_goal = true;
+
+    //steering comes from the camera
+    const double error = center_x - CAMERA_CENTER_X;
+    const bool elevator_ready = elevator_position >= ELEVATOR_SCORING_POSITION - ELEVATOR_TOLERANCE;
+
+    if (phase == "waiting") {
+        if (width < AUTO_START_WIDTH) {
+            stop_drive();
+            return;
+        }
+
+        approach_started = pros::millis();
+        //too close to lift or turn comfortably: create clearance first
+        if (width > TOO_CLOSE_WIDTH || (width >= ELEVATOR_READY_WIDTH && (!elevator_ready || std::abs(error) > TURN_TOLERANCE))) 
+        {
+            phase = "backing_up";
+        } 
+        else 
+        {
+            phase = "approaching";
+        }
+    }
+
+    if (phase == "backing_up") 
+    {
+        //back straight; hold the elevator from raising until there is clearance to raise it
+        if (width > BACKUP_CLEAR_WIDTH) 
+        {
+            chassis.arcade(-BACKUP_POWER, 0, true);
+        } 
+        else 
+        {
+            stop_drive();
+            phase = "approaching";
+        }
+        return;
+    }
+
+    //after clearance the elevator raises concurrently with the approach
+    raise_elevator = !elevator_ready;
+
+    //this means the bot is close enough to bot
+    if (width >= scoring_width && elevator_ready && std::abs(error) <= TURN_TOLERANCE) 
+    {
+        phase = "stopped";
         stop_drive();
         return;
     }
 
-    // steering comes from the camera
-    const double error = center_x - CAMERA_CENTER_X;
+    //turning toward goal logic
     double turn = 0.0;
-
-    if (std::abs(error) > TURN_TOLERANCE) {
+    if (std::abs(error) > TURN_TOLERANCE) 
+    {
+        //turn harder where error is larger
         turn = TURN_KP * error;
+        //limit turn power
         turn = std::max(-MAX_TURN, std::min(MAX_TURN, turn));
-
-        if (std::abs(turn) < MIN_TURN) {
-            if (turn > 0) {
+        //stop correcting when close enoguh
+        if (std::abs(turn) < MIN_TURN) 
+        {
+            if (turn > 0) 
+            {
                 turn = MIN_TURN;
-            } else {
+            } else 
+            {
                 turn = -MIN_TURN;
             }
         }
     }
 
-    // forward/backward movement comes from the joystick.
-    if (std::abs(forward) < 5) {
+    //forward is automatic while A is held
+    int forward = std::min(MAX_FORWARD, AUTO_FORWARD);
+
+    //make automatic approach slow down as goal is closer
+    const double remaining = (scoring_width - width) / scoring_width;
+    const int approach_limit = std::max(MIN_FORWARD, remaining * APPROACH_KP);
+    forward = std::min(forward, approach_limit);
+
+    //turn first when badly misaligned, and ever command forward past the stop width
+    if (std::abs(error) > MAX_DRIVE_ERROR || width >= scoring_width) 
+    {
         forward = 0;
     }
 
-    forward = std::max(-MAX_FORWARD, std::min(MAX_FORWARD, forward));
-
-    // reduce maximum forward power near the scoring distance so that it can help the driver stop optimally when the goal is close
-    if (forward > 0) {
-        const double remaining = (scoring_width - width) / scoring_width;
-        const int approach_limit = static_cast<int>(std::max(8.0, std::min(static_cast<double>(MAX_FORWARD),remaining * 160.0)));
-        forward = std::min(forward, approach_limit);
+    //if the lift is still low near the goal, this if statement stops the drive but keeps raising elevator
+    if (width >= ELEVATOR_READY_WIDTH && !elevator_ready) 
+    {
+        stop_drive();
+        return;
     }
-    chassis.arcade(forward, TURN_DIRECTION * turn, true); //turn toward the goal
 
+    chassis.arcade(forward, TURN_DIRECTION * turn, true); //turn toward the goal
 }
