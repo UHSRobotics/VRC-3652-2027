@@ -9,6 +9,9 @@ bool loader_state = false;
 bool descore_state = false;
 bool switch_elevator_up = false;
 
+namespace ai_vision{
+    pros::AIVision aivision(aivision_port);
+}
 
 // !TODO MOTOR GROUP GOES HERE
 // pros::Motor_Group leftMotors({leftFrontMotor, leftMiddleMotor, leftBackMotor});
