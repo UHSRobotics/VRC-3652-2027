@@ -19,7 +19,7 @@ Autonomous auton;
 Drivetrain drive;
 Elevator m_elevator;
 Claw m_claw;
-AiVision m_vision;
+AiVision m_vision(m_elevator);
 //ColorSorter colorSorter(intake);
 
 /**
@@ -139,12 +139,7 @@ void opcontrol() {
 		if (controller.get_digital(DIGITAL_A)) 
 		{
 			//vision control steering and stoping within the distance of scoring, now automatic
-            m_vision.scoring_drive(m_elevator.get_elevator_position());
-			m_elevator.elevator_control(m_vision.raise_elevator, false);
-			if (!m_vision.raise_elevator)
-			{
-				elevator.brake();
-			}
+            m_vision.scoring_drive();
         } 
 		else 
 		{

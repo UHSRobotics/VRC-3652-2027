@@ -1,10 +1,12 @@
 #pragma once
 #include <string>
 #include <cstdint>
+#include "./elevator.hpp"
+
 class AiVision {
 public:
-    AiVision();
-    void scoring_drive(double elevator_position);
+    AiVision(Elevator& elevator);
+    void scoring_drive();
     void release_alignment();
     bool raise_elevator = false;
 private:
@@ -37,7 +39,9 @@ private:
     int selected_tag_id = -1;
     std::string phase = "waiting";
     std::uint32_t approach_started = 0;
-    bool read_tag(double& center_x, double& width);
+    int read_tag(double& center_x, double& width);
     void stop_drive();
     void abort_alignment();
+    Elevator& m_elevator;
+    void move(double width, double error, double turn, bool elevator_ready);
 };

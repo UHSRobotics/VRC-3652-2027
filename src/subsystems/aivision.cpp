@@ -3,25 +3,23 @@
 #include <algorithm>
 #include <cmath>
 #include "mvlib/api.hpp"
+#include "robot/elevator.hpp"
 
-AiVision::AiVision() {
-    ai_vision::aivision.set_tag_family(pros::AivisionTagFamily::tag_16H5);
-    ai_vision::aivision.enable_detection_types(pros::AivisionModeType::tags);
-}
+AiVision::AiVision(Elevator& elevator) : m_elevator(elevator) {
+        ai_vision::aivision.set_tag_family(pros::AivisionTagFamily::tag_16H5);
+        ai_vision::aivision.enable_detection_types(pros::AivisionModeType::tags);
+};
 
 void AiVision::stop_drive() {
     leftMotors.brake();
     rightMotors.brake();
 }
 
-bool AiVision::read_tag(double& center_x, double& width) {
+int AiVision::read_tag(double& center_x, double& width) {
     const auto objects = ai_vision::aivision.get_all_objects();
     for (const auto& object : objects) {
-        if (!pros::AIVision::is_type(object, pros::AivisionDetectType::tag)) {
-            continue;
-        }
-        // keep sleected ID instead of it detecting another one and replacing that id
-        if (selected_tag_id >= 0 && object.id != selected_tag_id) {
+        if (!pros::AIVision::is_type(object, pros::AivisionDetectType::tag)
+            || (selected_tag_id >= 0 && object.id != selected_tag_id)) {
             continue;
         }
         const auto& tag = object.object.tag;
@@ -37,32 +35,30 @@ bool AiVision::read_tag(double& center_x, double& width) {
             continue;
         }
         selected_tag_id = object.id;
-        /*
-        logs the detected AprilTag ID, horizontal centre in pixels (160 = centred),
-        current tag width in pixels (larger generally means closer), and the
-        configured stopping width. Prints on each successful tag read.
-        */
-        mvlib::Logger::getInstance().info("AprilTag ID: %d | X: %.1f px | Width: %.1f px | Stop width: %.1f px", object.id, center_x, width, scoring_width);
-        return true;
+
+        mvlib::Logger::getInstance().info(
+            "AprilTag ID: %d | X: %.1f px | Width: %.1f px | Stop width: %.1f px",
+            object.id, center_x, width, scoring_width);
+        return object.id;
     }
-    return false;
+    return -1;
 }
 
 void AiVision::release_alignment() {
-    raise_elevator = false;
+    m_elevator.set_setpoint(m_elevator.get_elevator_height());
     selected_tag_id = -1;
     phase = "waiting";
     approach_started = 0;
 }
 
 void AiVision::abort_alignment() {
-    raise_elevator = false;
+    m_elevator.set_setpoint(m_elevator.get_elevator_height());
     phase = "stopped";
     stop_drive();
 }
 
-void AiVision::scoring_drive(double elevator_position) {
-    raise_elevator = false;
+void AiVision::scoring_drive() {
+    m_elevator.set_setpoint(m_elevator.get_elevator_height());
     if (phase == "stopped") 
     {
         stop_drive();
@@ -72,7 +68,7 @@ void AiVision::scoring_drive(double elevator_position) {
     double width = 0.0;
 
     //usable tag is required throughout automatic motion, not just at the beginning.
-    if (!read_tag(center_x, width)) 
+    if (read_tag(center_x, width) == -1) 
     {
         if (phase == "waiting") 
         {
@@ -87,7 +83,7 @@ void AiVision::scoring_drive(double elevator_position) {
 
     //steering comes from the camera
     const double error = center_x - CAMERA_CENTER_X;
-    const bool elevator_ready = elevator_position >= ELEVATOR_SCORING_POSITION - ELEVATOR_TOLERANCE;
+    const bool elevator_ready = m_elevator.get_elevator_height() >= ELEVATOR_SCORING_POSITION - ELEVATOR_TOLERANCE;
 
     if (phase == "waiting") {
         if (width < AUTO_START_WIDTH) {
@@ -123,7 +119,7 @@ void AiVision::scoring_drive(double elevator_position) {
     }
 
     //after clearance the elevator raises concurrently with the approach
-    raise_elevator = !elevator_ready;
+    m_elevator.set_setpoint(m_elevator.get_elevator_height()+1);
 
     //this means the bot is close enough to bot
     if (width >= scoring_width && elevator_ready && std::abs(error) <= TURN_TOLERANCE) 
@@ -154,6 +150,9 @@ void AiVision::scoring_drive(double elevator_position) {
         }
     }
 
+    move(width, error,turn, elevator_ready);
+}
+void AiVision::move(double width, double error, double turn, bool elevator_ready){
     //forward is automatic while A is held
     int forward = std::min(MAX_FORWARD, AUTO_FORWARD);
 
