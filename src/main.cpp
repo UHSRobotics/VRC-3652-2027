@@ -19,7 +19,6 @@ Autonomous auton;
 Drivetrain drive;
 Elevator m_elevator;
 Claw m_claw;
-AiVision m_vision;
 //ColorSorter colorSorter(intake);
 
 /**
@@ -134,25 +133,11 @@ void autonomous() {
 void opcontrol() {
 	// pros::lcd::initialize();
 	// loop forever
+	static AiVision m_vision(m_elevator, drive);
 	m_vision.release_alignment();
+	elevator.set_brake_mode_all(HOLD);
 	while (true) {
-		if (controller.get_digital(DIGITAL_A)) 
-		{
-			//vision control steering and stoping within the distance of scoring, now automatic
-            m_vision.scoring_drive(m_elevator.get_elevator_position());
-			m_elevator.elevator_control(m_vision.raise_elevator, false);
-			if (!m_vision.raise_elevator)
-			{
-				elevator.brake();
-			}
-        } 
-		else 
-		{
-            //release A = release stop latch and you can drive normally
-            m_vision.release_alignment();
-            drive.run(0);
-			m_elevator.elevator_control(controller.get_digital(DIGITAL_UP), controller.get_digital(DIGITAL_DOWN));
-        }
+		m_vision.auto_align_control(controller.get_digital(DIGITAL_A));
 		m_claw.claw_control(controller.get_digital(DIGITAL_R2), controller.get_digital(DIGITAL_R1));
 		pros::delay(20);
 	}
