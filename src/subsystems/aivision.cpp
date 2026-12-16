@@ -1,12 +1,11 @@
 #include "robot/aivision.hpp"
 #include "globals.hpp"
 #include "robot/elevator.hpp"
-#include "robot/drivetrain.hpp"
 #include <algorithm>
 #include <cmath>
 #include "mvlib/api.hpp"
 
-AiVision::AiVision(Elevator& elevator, Drivetrain& drivetrain) : m_elevator(elevator), drive(drivetrain) {
+AiVision::AiVision(Elevator& elevator) : m_elevator(elevator), phase(waiting) {
     ai_vision::aivision.set_tag_family(pros::AivisionTagFamily::tag_16H5);
     ai_vision::aivision.enable_detection_types(pros::AivisionModeType::tags);
 }
@@ -21,13 +20,10 @@ bool AiVision::read_tag(double& center_x, double& width) {
     int best_id = -1;
     width = 0.0;
     for (const auto& object : objects) {
-        if (!pros::AIVision::is_type(object, pros::AivisionDetectType::tag)) {
-            continue;
-        }
         //keep selected ID instead of detecting another one and replacing that ID
-        if (selected_tag_id >= 0 && object.id != selected_tag_id) {
+        if (!pros::AIVision::is_type(object, pros::AivisionDetectType::tag)
+            || (selected_tag_id >= 0 && object.id != selected_tag_id))
             continue;
-        }
         const auto& tag = object.object.tag;
         const double x0 = tag.x0;
         const double x1 = tag.x1;
@@ -59,17 +55,19 @@ bool AiVision::read_tag(double& center_x, double& width) {
     mvlib::Logger::getInstance().info("AprilTag ID: %d | X: %.1f px | Width: %.1f px | Stop width: %.1f px", selected_tag_id, center_x, width, scoring_width);
     return true;
 }
-
 void AiVision::release_alignment() {
+    if (m_elevator.get_control_mode() == Elevator::vision)
+        m_elevator.set_control_mode(Elevator::driver);
     selected_tag_id = -1;
-    phase = Phase::waiting;
+    phase = waiting;
+    approach_started = 0;
 }
-
 void AiVision::abort_alignment() {
-    phase = Phase::stopped;
+    phase = stopped;
     stop_drive();
-    m_elevator.elevator_control(false, false);
-    elevator.brake();
+    double height = m_elevator.get_elevator_height();
+    if (std::isfinite(height))
+        m_elevator.set_setpoint(height);
 }
 
 double AiVision::calculate_turn(double error) {
@@ -112,138 +110,114 @@ int AiVision::calculate_forward(double error, double width) {
 
     //turn first when badly misaligned, and never command forward past the stop width
     if (std::abs(error) > MAX_DRIVE_ERROR || width >= scoring_width) 
-    {
         forward = 0;
-    }
 
     return forward;
 }
 
 void AiVision::back_up(double width) {
     //back straight; hold the elevator from raising until there is clearance to raise it
-    if (width > BACKUP_CLEAR_WIDTH) 
-    {
-        chassis.tank(-BACKUP_POWER, -BACKUP_POWER, true);
-    } 
-    else 
+    if (width > BACKUP_CLEAR_WIDTH)
+        chassis.tank(BACKUP_POWER, BACKUP_POWER, true);
+    else
     {
         stop_drive();
-        phase = Phase::approaching;
+        phase = approaching;
     }
 }
 
 void AiVision::scoring_drive() {
-    if (phase == Phase::stopped) 
+    if (phase == stopped)
     {
         stop_drive();
-        elevator.brake();
         return;
     }
     double center_x = 0.0;
     double width = 0.0;
+
     //usable tag is required throughout automatic motion not just beginning
-    if (!read_tag(center_x, width)) 
+    if (!read_tag(center_x, width))
     {
-        if (phase == Phase::waiting) 
-        {
+        if (phase == waiting)
             stop_drive();
-            m_elevator.elevator_control(false, false);
-            elevator.brake();
-        } 
-        else 
-        {
+        else
             abort_alignment();
-        }
+
         return;
     }
 
     //prevent automatic movement if scoring values haven't been set
-    // if (scoring_width <= 0 || ELEVATOR_SCORING_POSITION <= ELEVATOR_TOLERANCE) 
-    // {
-    //     abort_alignment();
-    //     return;
-    // }
-
-    //steering comes from the camera
-    const double error = center_x - CAMERA_CENTER_X;
-    const double elevator_position = m_elevator.get_elevator_position();
-
-    if (!std::isfinite(elevator_position) || elevator_position == PROS_ERR) 
+    if (scoring_width <= 0 || ELEVATOR_SCORING_HEIGHT <= ELEVATOR_TOLERANCE)
     {
         abort_alignment();
         return;
     }
 
-    const bool elevator_ready = elevator_position >= ELEVATOR_SCORING_POSITION - ELEVATOR_TOLERANCE;
-
-    if (phase == Phase::waiting) 
+    //steering comes from the camera
+    const double error = center_x - CAMERA_CENTER_X;
+    const double elevator_height = m_elevator.get_elevator_height();
+    const bool elevator_ready = elevator_height >= ELEVATOR_SCORING_HEIGHT - ELEVATOR_TOLERANCE;
+    switch (phase)
     {
-        if (width < AUTO_START_WIDTH) 
-        {
+        case waiting:
+            if (width < AUTO_START_WIDTH)
+            {
+                stop_drive();
+                return;
+            }
+            //too close to lift or turn comfortably: create clearance first
+            if (width > MIN_WIDTH
+                || (width >= ELEVATOR_READY_WIDTH
+                && (!elevator_ready || std::abs(error) > TURN_TOLERANCE)))
+                phase = backing_up;
+            else
+                phase = approaching;
+
             stop_drive();
-            m_elevator.elevator_control(false, false);
-            elevator.brake();
             return;
-        }
 
-        //too close to lift or turn comfortably: create clearance first
-        if (width > MIN_WIDTH 
-            || (width >= ELEVATOR_READY_WIDTH 
-            && (!elevator_ready || std::abs(error) > TURN_TOLERANCE))) 
-        {
-            phase = Phase::backing_up;
-        }
-        else 
-        {
-            phase = Phase::approaching;
-        }
-    }
+        case backing_up:
+            back_up(width);
+            return;
 
-    if (phase == Phase::backing_up) 
-    {
-        m_elevator.elevator_control(false, false);
-        elevator.brake();
-        back_up(width);
-        return;
-    }
+        case approaching:
+            //after clearance the elevator raises concurrently with the approach
+            if (!elevator_ready)
+                m_elevator.set_setpoint(ELEVATOR_SCORING_HEIGHT);
 
-    //after clearance the elevator raises concurrently with the approach
-    m_elevator.elevator_control(!elevator_ready, false);
-    if (elevator_ready) 
-    {
-        elevator.brake();
-    }
+            //this means the bot is close enough to the goal
+            if (width >= scoring_width && elevator_ready && std::abs(error) <= TURN_TOLERANCE)
+            {
+                phase = stopped;
+                stop_drive();
+                return;
+            }
 
-    //this means the bot is close enough to the goal
-    if (width >= scoring_width && elevator_ready && std::abs(error) <= TURN_TOLERANCE) 
-    {
-        phase = Phase::stopped;
-        stop_drive();
-        return;
+            //if the lift is still low near the goal, stop the drive but keep raising elevator
+            if (width >= ELEVATOR_READY_WIDTH && !elevator_ready)
+            {
+                stop_drive();
+                return;
+            }
+            chassis.arcade(calculate_forward(error, width), TURN_DIRECTION * calculate_turn(error), true);
+            return;
+        case stopped:
+            stop_drive();
+            return;
     }
-
-    //if the lift is still low near the goal, this if statement stops the drive but keeps raising elevator
-    if (width >= ELEVATOR_READY_WIDTH && !elevator_ready) 
-    {
-        stop_drive();
-        return;
-    }
-    double turn = calculate_turn(error);
-    int forward = calculate_forward(error, width);
-    chassis.arcade(forward, TURN_DIRECTION * turn, true); //turn toward the goal
 }
-
 void AiVision::auto_align_control(bool a_pressed){
-    if (a_pressed) 
+    if (a_pressed)
     {
         //vision control steering and stopping within the distance of scoring, now automatic
+        if (m_elevator.get_control_mode() == Elevator::auton)
+            return;
+        m_elevator.set_control_mode(Elevator::vision);
         scoring_drive();
-    } 
-    else 
+    }
+    else
     {
         //release A = release stop latch and you can drive normally
         release_alignment();
-        drive.run(0);
-        m_elevator.elevator_control(controller.get_digital(DIGITAL_UP), controller.get_digital(DIGITAL_DOWN));
     }
 }

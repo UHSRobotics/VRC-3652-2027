@@ -1,16 +1,13 @@
 #pragma once
 #include <cstdint>
 class Elevator;
-class Drivetrain;
 class AiVision {
 public:
-    AiVision(Elevator& elevator, Drivetrain& drivetrain);
-    void scoring_drive(double elevator_position);
+    AiVision(Elevator& elevator);
     void release_alignment();
     void auto_align_control(bool a_pressed);
 private:
     Elevator& m_elevator;
-    Drivetrain& drive;
     static constexpr double CAMERA_CENTER_X = 160.0;
     static constexpr double TURN_KP = 0.30; //for steering toward the tag; different from angular KP. TODO: Tune it
     static constexpr double TURN_TOLERANCE = 6.0; //TODO: Set the tolerance
@@ -23,7 +20,7 @@ private:
     static constexpr double scoring_width = 0.0;
 
     // use the same units as m_elevator.get_elevator_position()
-    static constexpr double ELEVATOR_SCORING_POSITION = 0.0; //Basically as high as possible (I have no idea what that is); WE NEED TO SET THIS TODO!!!
+    static constexpr double ELEVATOR_SCORING_HEIGHT = 0.0; //Basically as high as possible (I have no idea what that is); WE NEED TO SET THIS TODO!!!
     static constexpr double ELEVATOR_TOLERANCE = 5.0; //TODO: Tune in those same position units
 
     //starting settings; not measured clearance distances
@@ -36,10 +33,10 @@ private:
     static constexpr int AUTO_FORWARD = 25; //ormal automatic forward power before applying the approach speed limit
     static constexpr double MIN_FORWARD = 8.0; //min approach speed limit to help overcome friction; stopping checks still override it
     static constexpr double APPROACH_KP = 160.0; //converts the remaining pixel-width fraction into a forward-power limit
-    static constexpr int BACKUP_POWER = 18; //amount of power ot back up
+    static constexpr int BACKUP_POWER = -18; //amount of power ot back up
     int selected_tag_id = -1;
-    enum class Phase { waiting, backing_up, approaching, stopped };
-    Phase phase = Phase::waiting;
+    enum Phase { waiting, backing_up, approaching, stopped };
+    Phase phase;
     std::uint32_t approach_started = 0;
     void scoring_drive();
     double calculate_turn(double error);

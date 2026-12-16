@@ -93,3 +93,21 @@ void Elevator::elevator_movement(){
     //moves elevator based on speed
     elevator.move(speed);
 }
+
+void Elevator::set_control_mode(ControlMode mode) {
+    if (control_mode == mode)
+        return;
+    if (mode == driver || mode == vision)
+    {
+        double height = get_elevator_height();
+
+        if (std::isfinite(height))
+            set_setpoint(height);
+    }
+    dir = 0;
+    control_mode = mode;
+}
+
+Elevator::ControlMode Elevator::get_control_mode() const {
+    return control_mode;
+}
