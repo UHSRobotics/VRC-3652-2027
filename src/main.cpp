@@ -10,6 +10,7 @@
 #include "../include/robot/drivetrain.hpp"
 #include "../include/robot/elevator.hpp"
 #include "../include/robot/claw.hpp"
+#include "../include/robot/aivision.hpp"
 
 
 // Robot Instances
@@ -18,6 +19,7 @@ Autonomous auton;
 Drivetrain drive;
 Elevator m_elevator;
 Claw m_claw;
+AiVision m_vision(m_elevator);
 //ColorSorter colorSorter(intake);
 
 /**
@@ -132,11 +134,15 @@ void autonomous() {
 void opcontrol() {
 	// pros::lcd::initialize();
 	// loop forever
+	m_elevator.set_control_mode(Elevator::driver);
+	m_vision.release_alignment();
 	while (true) {
-		drive.run(0);
-		
-		m_elevator.elevator_control(controller.get_digital(DIGITAL_UP),
-									controller.get_digital(DIGITAL_DOWN));
+		bool a_pressed = controller.get_digital(DIGITAL_A);
+		m_vision.auto_align_control(a_pressed);
+		if (!a_pressed)
+			drive.run(0);
+		if (m_elevator.get_control_mode() == Elevator::driver)
+			m_elevator.elevator_control(controller.get_digital(DIGITAL_UP), controller.get_digital(DIGITAL_DOWN));
 		m_claw.claw_control(controller.get_digital(DIGITAL_R2), controller.get_digital(DIGITAL_R1));
 		pros::delay(20);
 	}
